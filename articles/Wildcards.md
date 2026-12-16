@@ -14,7 +14,7 @@ library(csquares)
 csq <- as_csquares("1000:1|1000:2|1000:3|1000:4")
 
 print(csq)
-#>  csquares [1:1]   4 squares
+#> csquares [1:1]   4 squares
 ```
 
 These are four squares of 5° by 5°. As you can see the first four digits
@@ -31,7 +31,7 @@ compact notation with wildcard is used.
 csqw <- as_csquares("1000:*")
 
 print(csqw)
-#>  csquares [1:1]   4 squares
+#> csquares [1:1]   4 squares
 
 identical(csq, csqw)
 #> [1] TRUE

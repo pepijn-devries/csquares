@@ -83,9 +83,6 @@ bounding box.
 
 st_bbox(c(xmin = 5.0, xmax = 5.5, ymin = 52.5, ymax = 53), crs = 4326) |>
   new_csquares(resolution = 0.1)
-#> Registered S3 method overwritten by 'stars':
-#>   method                  from
-#>   st_interpolate_aw.stars sf
 #> stars object with 2 dimensions and 1 attribute
 #> attribute(s):
 #>      csquares  

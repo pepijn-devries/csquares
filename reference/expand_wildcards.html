@@ -17,7 +17,7 @@ Check out vignette(&quot;wildcards&quot;) for more details."><meta property="og:
 
     <a class="navbar-brand me-2" href="../index.html">csquares</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.1.0001</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.1.0002</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -120,15 +120,15 @@ used.</p></dd>
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu">expand_wildcards</span><span class="op">(</span><span class="st">"1000:*"</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  csquares [1:1]   4 squares</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> csquares [1:1]   4 squares</span>
 <span class="r-in"><span><span class="fu">expand_wildcards</span><span class="op">(</span><span class="st">"1000:***"</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  csquares [1:1] 100 squares</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> csquares [1:1] 100 squares</span>
 <span class="r-in"><span><span class="fu">expand_wildcards</span><span class="op">(</span><span class="st">"1000:1**"</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  csquares [1:1]  25 squares</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> csquares [1:1]  25 squares</span>
 <span class="r-in"><span><span class="fu">expand_wildcards</span><span class="op">(</span><span class="st">"1000:***:*"</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  csquares [1:1] 400 squares</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> csquares [1:1] 400 squares</span>
 <span class="r-in"><span><span class="fu">expand_wildcards</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"1000:*"</span>, <span class="st">"1000:***"</span>, <span class="st">"1000:1**"</span>, <span class="st">"1000:***:*"</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  csquares [1:4]   4 squares, 100 squares,  25 squares, 400 squares</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> csquares [1:4]   4 squares, 100 squares,  25 squares, 400 squares</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="fu">expand_wildcards</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>csq <span class="op">=</span> <span class="st">"1000:*"</span>, foo <span class="op">=</span> <span class="st">"bar"</span><span class="op">)</span>, csquares <span class="op">=</span> <span class="st">"csq"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>           csq foo</span>

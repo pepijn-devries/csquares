@@ -65,11 +65,11 @@ csq_df <- as_csquares(data.frame(csq = csq,
 
 ## Resample csquares based on the one with the lowest resolution:
 resample_csquares(csq,    "min")
-#>  csquares [1:3] N 0 E  0 (10°), S 0 W  0 (10°), S 0 E  0 (10°)
+#> csquares [1:3] N 0 E  0 (10°), S 0 W  0 (10°), S 0 E  0 (10°)
 
 ## Resample csquares to a specific resolution
 resample_csquares(csq,    "target", resolution = 5)
-#>  csquares [1:3]   4 squares,   2 squares, S 0 E  0 (5°)
+#> csquares [1:3]   4 squares,   2 squares, S 0 E  0 (5°)
 
 ## Same, but applied to a csquares object inheriting from a data.frame
 resample_csquares(csq_df, "target", resolution = 5)
@@ -97,7 +97,7 @@ if (requireNamespace("sf")) {
 
 ## Resample csquares one step down.
 resample_csquares(csq,    "down")
-#>  csquares [1:3] N 0 E  0 (10°),   2 squares, S 0 E  0 (0.5°)
+#> csquares [1:3] N 0 E  0 (10°),   2 squares, S 0 E  0 (0.5°)
 resample_csquares(csq_df, "down")
 #>               csq foobar
 #> 1  N 0 E  0 (10°)      a

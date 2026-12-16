@@ -85,9 +85,9 @@ vec_ptype2.csquares(x, y, ..., x_arg = "x", y_arg = "y")
 ``` r
 orca_csq <- as_csquares(orca, csquares = "csquares")$csquares[1L:10L]
 vctrs::vec_cast(orca_csq, NULL)
-#>  csquares [1:10] S60 E 30 (5°), S60 W 40 (5°), N10 W 90 (5°), N 0 W 40 (5°)...
+#> csquares [1:10] S60 E 30 (5°), S60 W 40 (5°), N10 W 90 (5°), N 0 W 40 (5°),...
 vctrs::vec_ptype(orca_csq)
-#>  csquares [1:0] 
+#> csquares [0] 
 vctrs::vec_ptype2(orca_csq, character())
-#>  csquares [1:0] 
+#> csquares [0] 
 ```

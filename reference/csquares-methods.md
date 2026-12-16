@@ -153,7 +153,7 @@ as.data.frame(orca_csq)
 #> 10 S40 E130 (5°)         TRUE
 ## Concatenating and subsetting
 c(orca_csq$csquares[1L:3L], orca_csq$csquares[4L:5L])
-#>  csquares [1:5] S60 E 30 (5°), S60 W 40 (5°), N10 W 90 (5°), N 0 W 40 (5°),...
+#> csquares [1:5] S60 E 30 (5°), S60 W 40 (5°), N10 W 90 (5°), N 0 W 40 (5°), ...
 orca_csq$csquares[[1L]]
-#>  csquares [1:1] S60 E 30 (5°)
+#> csquares [1:1] S60 E 30 (5°)
 ```

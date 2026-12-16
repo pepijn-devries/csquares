@@ -69,15 +69,15 @@ Pepijn de Vries
 
 ``` r
 expand_wildcards("1000:*")
-#>  csquares [1:1]   4 squares
+#> csquares [1:1]   4 squares
 expand_wildcards("1000:***")
-#>  csquares [1:1] 100 squares
+#> csquares [1:1] 100 squares
 expand_wildcards("1000:1**")
-#>  csquares [1:1]  25 squares
+#> csquares [1:1]  25 squares
 expand_wildcards("1000:***:*")
-#>  csquares [1:1] 400 squares
+#> csquares [1:1] 400 squares
 expand_wildcards(c("1000:*", "1000:***", "1000:1**", "1000:***:*"))
-#>  csquares [1:4]   4 squares, 100 squares,  25 squares, 400 squares
+#> csquares [1:4]   4 squares, 100 squares,  25 squares, 400 squares
 
 expand_wildcards(data.frame(csq = "1000:*", foo = "bar"), csquares = "csq")
 #>           csq foo

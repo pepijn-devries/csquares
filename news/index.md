@@ -1,7 +1,8 @@
 # Changelog
 
-## csquares v0.1.1.0001
+## csquares v0.1.1.0002
 
+- Added rOpenSci badge to README
 - Fix for failing test
 
 ## csquares v0.1.1
