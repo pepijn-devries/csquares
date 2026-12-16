@@ -25,30 +25,28 @@ test_that("vctrs vec is correctly cast to csquares", {
 test_that("No errors when calling s3 specific implementations", {
   expect_no_error({
     vec_cast.csquares.character("1000", as_csquares(NA_character_))
-    vec_cast.csquares.csquares(as_csquares("1000"),
-                                          as_csquares(NA_character_))
-    vec_cast.csquares.default(as_csquares("1000"),
-                                         as_csquares(NA_character_))
+    vec_cast.csquares.csquares(as_csquares("1000"), as_csquares(NA_character_))
+    vec_cast.csquares.default(as_csquares("1000"), as_csquares(NA_character_))
   })
 })
 
 test_that("Error when csquares is not a vctrs", {
   expect_error({
-    as_csquares(orca[1:10,], csquares = "csquares") |>
+    as_csquares(orca[1:10, ], csquares = "csquares") |>
       vec_cast.csquares.character("")
   })
 })
 
 test_that("Error when csquares is not a vctrs", {
   expect_error({
-    as_csquares(orca[1:10,], csquares = "csquares") |>
+    as_csquares(orca[1:10, ], csquares = "csquares") |>
       vec_cast.csquares.default(1L)
   })
 })
 
 test_that("Error when csquares is not a vctrs", {
   expect_error({
-    as_csquares(orca[1:10,], csquares = "csquares") |>
+    as_csquares(orca[1:10, ], csquares = "csquares") |>
       vec_cast.csquares.csquares(1L)
   })
 })

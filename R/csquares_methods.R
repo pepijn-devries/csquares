@@ -1,7 +1,7 @@
 #' Basic csquares methods
-#' 
+#'
 #' Basic S3 methods for handling `csquares` objects
-#' 
+#'
 #' @param x,object A `csquares` object to be handled by the s3 methods
 #' @param y A `data.frame` to be merged with `x`
 #' @inheritParams base::rbind
@@ -21,7 +21,7 @@
 #' @family csquares-methods
 #' @examples
 #' orca_csq <- as_csquares(orca, csquares = "csquares") |> head(10)
-#' 
+#'
 #' format(orca_csq)
 #' print(orca_csq)
 #' as.character(orca_csq)
@@ -34,34 +34,43 @@
 format.csquares <- function(x, ...) {
   if (inherits(x, c("character", "vctrs_vctr"))) {
     dplyr::tibble(codes = strsplit(x, "|", fixed = TRUE)) |>
-      dplyr::mutate(rown  = dplyr::row_number()) |>
+      dplyr::mutate(rown = dplyr::row_number()) |>
       tidyr::unnest("codes") |>
       dplyr::group_by(.data$rown) |>
       dplyr::summarise(
-        n      = dplyr::n(),
-        quad   = ifelse(.data$n > 1, NA, .get_quadrant(.data$codes)),
-        res    = ifelse(.data$n > 1, NA, .nchar_to_csq_res(.data$codes)),
-        format = if(.data$n > 1) {
+        n = dplyr::n(),
+        quad = ifelse(.data$n > 1, NA, .get_quadrant(.data$codes)),
+        res = ifelse(.data$n > 1, NA, .nchar_to_csq_res(.data$codes)),
+        format = if (.data$n > 1) {
           paste(format(.data$n, width = 3), "squares")
         } else {
           ifelse(
             is.na(.data$codes),
             "empty",
-            paste0(substr(.data$quad, 1, 1),
-                   format(
-                     as.numeric(substr(.data$codes, 2, 2))*10,
-                     width = 2),
-                   " ",
-                   substr(.data$quad, 2, 2),
-                   format(
-                     as.numeric(substr(.data$codes, 3, 4))*10,
-                     width = 3), " (", .data$res, "\u00B0)")
+            paste0(
+              substr(.data$quad, 1, 1),
+              format(
+                as.numeric(substr(.data$codes, 2, 2)) * 10,
+                width = 2
+              ),
+              " ",
+              substr(.data$quad, 2, 2),
+              format(
+                as.numeric(substr(.data$codes, 3, 4)) * 10,
+                width = 3
+              ),
+              " (",
+              .data$res,
+              "\u00B0)"
+            )
           )
         }
       ) |>
       dplyr::pull("format") |>
       invisible()
-  } else NextMethod()
+  } else {
+    NextMethod()
+  }
 }
 
 #' @rdname csquares-methods
@@ -70,8 +79,12 @@ print.csquares <- function(x, short = TRUE, ...) {
   if (inherits(x, c("character", "vctrs_vctr"))) {
     if (short) {
       invisible(vctrs::obj_str(x))
-    } else invisible(vctrs::obj_print(x))
-  } else NextMethod()
+    } else {
+      invisible(vctrs::obj_print(x))
+    }
+  } else {
+    NextMethod()
+  }
 }
 
 #' @rdname csquares-methods
@@ -79,15 +92,22 @@ print.csquares <- function(x, short = TRUE, ...) {
 as.character.csquares <- function(x, ...) {
   if (inherits(x, c("character", "vctrs_vctr"))) {
     unclass(x)
-  } else NextMethod()
+  } else {
+    NextMethod()
+  }
 }
 
 #' @rdname csquares-methods
 #' @export
 summary.csquares <- function(
-    object, ...) {
-  if (inherits(object, c("character", "vctrs_vctr")))
-    summary(unclass(object)) else NextMethod()
+  object,
+  ...
+) {
+  if (inherits(object, c("character", "vctrs_vctr"))) {
+    summary(unclass(object))
+  } else {
+    NextMethod()
+  }
 }
 
 #' @rdname csquares-methods
@@ -96,14 +116,13 @@ as.data.frame.csquares <- function(x, ...) {
   if (inherits(x, "character")) {
     x <- unclass(x)
     x <- NextMethod()
-    class(x[,1]) <- union(c("csquares", "vctrs_vctr"), class(x[,1]))
+    class(x[, 1]) <- union(c("csquares", "vctrs_vctr"), class(x[, 1]))
     if (is.null(names(x))) {
       .by <- 1
     } else {
       names(x)[[1]] <- "csquares"
       .by <- "csquares"
     }
-    
   } else if (inherits(x, "data.frame")) {
     return(x)
   } else {
@@ -119,7 +138,9 @@ as.data.frame.csquares <- function(x, ...) {
 c.csquares <- function(...) {
   .no_stars(list(...)[[1]], "c")
   if (.all_of_class(..., my_class = "character")) {
-    if (.all_of_class(..., my_class = "csquares")) NextMethod() else {
+    if (.all_of_class(..., my_class = "csquares")) {
+      NextMethod()
+    } else {
       elements <- lapply(list(...), as_csquares)
       do.call(c, elements)
     }
@@ -136,7 +157,9 @@ rbind.csquares <- function(..., deparse.level = 1) {
   .by <- attributes(list(...)[[1]])$csquares_col
   result <- lapply(list(...), \(x) {
     if (!is.null(x)) {
-      if (!inherits(x, "csquares")) x <- as_csquares(x, use_centroids = FALSE)
+      if (!inherits(x, "csquares")) {
+        x <- as_csquares(x, use_centroids = FALSE)
+      }
       attributes(x)$csquares_col <- NULL
       class(x) <- setdiff(class(x), "csquares")
     }
@@ -191,8 +214,9 @@ cbind.csquares <- function(..., deparse.level = 1) {
 `[<-.csquares` <- function(x, i, j, value) {
   .by <- .s3_df_stars_prep(x, "[<-", allow_all_types = TRUE)
   class(x) <- setdiff(class(x), "csquares")
-  if (!inherits(x, "data.frame"))
+  if (!inherits(x, "data.frame")) {
     class(value) <- setdiff(class(x), "csquares")
+  }
   .s3_finalise(NextMethod(), .by)
 }
 

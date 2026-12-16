@@ -69,7 +69,7 @@ in_csquares(orca$csquares, "1\%\%\%:\%") |>
 ## Same as above
 in_csquares(orca$csquares, "1***:*") |>
   table()
- 
+
 ## Also same as above
 in_csquares(orca$csquares, "1***", strict = FALSE) |>
   table()

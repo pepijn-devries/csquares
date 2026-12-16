@@ -1,5 +1,5 @@
 #' Test if a csquares object is valid
-#' 
+#'
 #' Tests if a `csquares` object is correctly specified and can be translated
 #' into valid coordinates
 #' @param x An object of class `csquares` to be evaluated.
@@ -14,18 +14,23 @@
 #' @family csquares-class
 #' @export
 validate_csquares <- function(x) {
-  if (!inherits(x, "csquares"))
+  if (!inherits(x, "csquares")) {
     rlang::abort(c(
       x = "'x' is not of class 'csquares'",
       i = "Create a csquares object first with 'new_csquare' or 'as_csquares'"
     ))
-  x <- if(typeof(x) == "character" ||
-          inherits(x, c("character", "vctrs_vctr"))) {
+  }
+  x <- if (
+    typeof(x) == "character" ||
+      inherits(x, c("character", "vctrs_vctr"))
+  ) {
     x
   } else {
     x[[attributes(x)$csquares_col]]
   }
-  if (length(x[!is.na(x)]) == 0) return(TRUE)
+  if (length(x[!is.na(x)]) == 0) {
+    return(TRUE)
+  }
   strsplit(x[!is.na(x)], "|", fixed = TRUE) |>
     unlist() |>
     .check_csquare_validity() |>

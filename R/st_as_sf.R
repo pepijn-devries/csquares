@@ -1,5 +1,5 @@
 #' Create a simple features object from c-squares
-#' 
+#'
 #' Converts a `character` string of c-squares in a spatially explicit simple
 #' features object ([`sf`][sf::st_sf]. It can also convert `data.frame`s with
 #' a column of c-squares codes to an [`sf`][sf::st_sf] object.
@@ -50,17 +50,20 @@ st_as_sf.csquares <- function(x, ..., use_geometry = TRUE) {
     } else if (inherits(x, c("character", "vctrs_vctr"))) {
       .by <- "csquares"
       result <- dplyr::tibble(
-        csquares = vctrs::new_vctr(x, class = c("csquares", "character")))
+        csquares = vctrs::new_vctr(x, class = c("csquares", "character"))
+      )
     } else {
       result <- x
     }
     if (!inherits(x, c("character", "vctrs_vctr"))) {
-
       .by <- attributes(x)$csquares_col
-      if (is.null(.by)) .by <- list(...)$csquares_col
+      if (is.null(.by)) {
+        .by <- list(...)$csquares_col
+      }
       if (is.null(.by)) {
         rlang::warn(
-          "csquare column is not specified, assuming it is called 'csquares'")
+          "csquare column is not specified, assuming it is called 'csquares'"
+        )
         attributes(x)$csquares_col <- .by <- "csquares"
       }
     }
@@ -85,8 +88,9 @@ st_as_sfc.csquares <- function(x, ..., use_geometry = TRUE) {
     result <- NextMethod()
     return(result)
   }
-  if (inherits(x, c("data.frame", "stars")))
+  if (inherits(x, c("data.frame", "stars"))) {
     x <- x[[attributes(x)$csquares_col]]
+  }
   x <- .csquares_to_coords(x) |> dplyr::pull("geom")
   x |>
     lapply(sf::st_union, by_feature = TRUE) |>

@@ -1,5 +1,5 @@
 #' Match c-squares against other c-squares (with wildcards)
-#' 
+#'
 #' Checks if csquares codes in `table` matches values in `x`. Wildcards
 #' are allowed in `table` for this comparison. Check out
 #' `vignette("wildcards")` for more details.
@@ -25,10 +25,10 @@
 #' @author Pepijn de Vries
 #' @examples
 #' library(dplyr)
-#' 
+#'
 #' in_csquares(orca$csquares, c("3400:2", "5515:3"))
 #' in_csquares(orca$csquares, "3400:2|5515:3")
-#' 
+#'
 #' ## Percentage symbols are interpreted the same as asterisk symbols
 #' ## both are wild cards
 #' in_csquares(orca$csquares, "1%%%:%") |>
@@ -37,7 +37,7 @@
 #' ## Same as above
 #' in_csquares(orca$csquares, "1***:*") |>
 #'   table()
-#'  
+#'
 #' ## Also same as above
 #' in_csquares(orca$csquares, "1***", strict = FALSE) |>
 #'   table()
@@ -45,41 +45,52 @@
 #' ## Strict interpretation results in no matches
 #' in_csquares(orca$csquares, "1***", strict = TRUE) |>
 #'   table()
-#' 
+#'
 #' ## Filter orca data to North Eastern quadrant (1***:*) only:
 #' orca |>
 #'   filter(
 #'     in_csquares(csquares, "1***:*")
 #'   ) |>
 #'   nrow()
-#' 
+#'
 #' @include helpers.R
 #' @family csquares-handlers
 #' @export
 in_csquares <- function(x, table, strict = FALSE, mode = "any", ...) {
   rlang::arg_match(mode, c("any", "all"))
 
-  fun <- if(mode == "any") any else all
+  fun <- if (mode == "any") any else all
   if (!inherits(x, "character")) {
     .by <- attributes(x)$csquares_col
     if (!is.null(.by)) x <- x[[.by]]
   }
-  if (!inherits(x, c("character", "csquares")))
+  if (!inherits(x, c("character", "csquares"))) {
     rlang::abort(
-      c(x = "'x' is not or cannot be converted into a csquares object.",
-        i = "Make sure 'x' contains valid csquares codes."))
+      c(
+        x = "'x' is not or cannot be converted into a csquares object.",
+        i = "Make sure 'x' contains valid csquares codes."
+      )
+    )
+  }
   x <- strsplit(x, "|", fixed = TRUE)
 
-  table <- strsplit(gsub("%", "*", table, fixed = TRUE),
-                    "|", fixed = TRUE) |> unlist()
+  table <- strsplit(gsub("%", "*", table, fixed = TRUE), "|", fixed = TRUE) |>
+    unlist()
   check <- .check_csquare_validity(table, allow_wildcards = TRUE)
-  if (!all(check))
-    rlang::abort(c(x = "`table` is not a vector of valid c-squares codes",
-                   i = "Check its format and try again"))
-  pat <- paste0("^", gsub("*", ".", gsub(":", "[:]", table, fixed = TRUE),
-                          fixed = TRUE))
-  if (strict) pat <- stringr::str_glue(pat, "$")
+  if (!all(check)) {
+    rlang::abort(c(
+      x = "`table` is not a vector of valid c-squares codes",
+      i = "Check its format and try again"
+    ))
+  }
+  pat <- paste0(
+    "^",
+    gsub("*", ".", gsub(":", "[:]", table, fixed = TRUE), fixed = TRUE)
+  )
+  if (strict) {
+    pat <- stringr::str_glue(pat, "$")
+  }
   pat <- stringr::str_flatten(pat, collapse = "|")
-  
+
   lapply(x, \(x) fun(grepl(pat, x))) |> unlist()
 }

@@ -1,5 +1,5 @@
 #' Valid ICES rectangle columns
-#' 
+#'
 #' Get all valid column codes of ICES rectangles.
 #' Note that ICES subrectangles are not compatible with csquares. For more
 #' details see `vignette("ices")`.
@@ -24,21 +24,21 @@ ices_columns <- function() {
 }
 
 #' Get ICES geometries
-#' 
+#'
 #' Functions to convert ICES rectangles
 #' @param ices_rect A `character` vector containing valid ICES rectangle codes
 #' @param csquares A `csquares` object, or an object that can be coerced with
 #' `as_csquares()`.
 #' @returns In case of `ices_centroids` a `sf::st_sf()` object is returned,
 #' with `POINT` geometries representing the centroids of the ICES rectangles.
-#' 
+#'
 #' In case of `ices_rectangles` a `sf::st_sf()` object is returned, with
 #' `POLYGON` geometries representing the outline of the ICES rectangles.
-#' 
+#'
 #' In case of `ices_to_csquares` a `csquares` object inheriting from
 #' `sf::st_sf()` is returned, the csquares code should represent the ICES
 #' rectangles.
-#' 
+#'
 #' In case of `ices_from_csquares` a `character` vector is returned with
 #' ICES rectangle codes that correspond with the csquares. The method is
 #' fast yet crude: it only checks in which ICES rectangles the centroids of
@@ -61,29 +61,32 @@ ices_columns <- function() {
 ices_centroids <- function(ices_rect) {
   ices_columns <- ices_columns()
   ices_rect <- toupper(ices_rect)
-  
+
   result <-
     data.frame(
       ICES = ices_rect,
       lon = -44.5 + match(stringr::str_sub(ices_rect, 3L, 4L), ices_columns),
-      lat = 35.75 + as.integer(stringr::str_sub(ices_rect, 1L, 2L))/2,
+      lat = 35.75 + as.integer(stringr::str_sub(ices_rect, 1L, 2L)) / 2,
       offset_x = as.integer(stringr::str_sub(ices_rect, 5L, 5L))
     ) |>
     dplyr::mutate(
-      invalid  = !is.na(.data$offset_x) & .data$offset_x == 0,
-      offset_y = ((9L - .data$offset_x)%%3L -1L)/6L,
-      offset_x = floor((.data$offset_x -1L)/3L - 1L)/3L,
-      subrect  = !is.na(.data$offset_x),
+      invalid = !is.na(.data$offset_x) & .data$offset_x == 0,
+      offset_y = ((9L - .data$offset_x) %% 3L - 1L) / 6L,
+      offset_x = floor((.data$offset_x - 1L) / 3L - 1L) / 3L,
+      subrect = !is.na(.data$offset_x),
       offset_x = ifelse(.data$subrect, .data$offset_x, 0),
       offset_y = ifelse(.data$subrect, .data$offset_y, 0),
-      lon      = .data$lon + .data$offset_x,
-      lat      = .data$lat + .data$offset_y,
-      invalid  = .data$invalid | is.na(.data$lon) | is.na(.data$lat)
+      lon = .data$lon + .data$offset_x,
+      lat = .data$lat + .data$offset_y,
+      invalid = .data$invalid | is.na(.data$lon) | is.na(.data$lat)
     )
-  if (any(result$invalid))
-    rlang::abort(c(x = "One or more ICES codes are invalid",
-                   i = "Check the ICES code format"))
-  
+  if (any(result$invalid)) {
+    rlang::abort(c(
+      x = "One or more ICES codes are invalid",
+      i = "Check the ICES code format"
+    ))
+  }
+
   result |>
     sf::st_as_sf(coords = c("lon", "lat"), crs = 4326) |>
     dplyr::select("ICES", "subrect", "geometry")
@@ -99,21 +102,25 @@ ices_rectangles <- function(ices_rect) {
     poly |>
     dplyr::bind_cols(sf::st_coordinates(poly)) |>
     dplyr::mutate(
-      geometry =
-        sf::st_as_sfc(
-          mapply(
-            \(x, y, res) {
-              arguments <- unlist(as.list(environment()))
-              sf::st_polygon(
-                list(
-                  cbind(x + res*c(-0.5, 0.5, 0.5, -0.5, -0.5),
-                        y + 0.5*res*c(-0.5, -0.5, 0.5, 0.5, -0.5))
+      geometry = sf::st_as_sfc(
+        mapply(
+          \(x, y, res) {
+            arguments <- unlist(as.list(environment()))
+            sf::st_polygon(
+              list(
+                cbind(
+                  x + res * c(-0.5, 0.5, 0.5, -0.5, -0.5),
+                  y + 0.5 * res * c(-0.5, -0.5, 0.5, 0.5, -0.5)
                 )
               )
-            }, x = .data$X, y = .data$Y, res = ifelse(.data$subrect, 1/3, 1),
-            SIMPLIFY = FALSE
-          )
+            )
+          },
+          x = .data$X,
+          y = .data$Y,
+          res = ifelse(.data$subrect, 1 / 3, 1),
+          SIMPLIFY = FALSE
         )
+      )
     ) |>
     dplyr::select(!dplyr::any_of(c("X", "Y"))) |>
     sf::st_make_valid()
@@ -124,12 +131,12 @@ ices_rectangles <- function(ices_rect) {
 #' @rdname ices_geom
 #' @family other-encodings
 #' @export
-ices_to_csquares <- function (ices_rect) {
+ices_to_csquares <- function(ices_rect) {
   result <-
     ices_rect |>
     ices_centroids() |>
     dplyr::mutate(
-      geom2    = suppressWarnings(
+      geom2 = suppressWarnings(
         sf::st_sfc(.data$geometry + c(0.25, 0), crs = 4326)
       ),
       geometry = suppressWarnings(
@@ -138,27 +145,38 @@ ices_to_csquares <- function (ices_rect) {
       csquares = ifelse(
         .data$subrect,
         as_csquares(NA_character_),
-        as_csquares(.data$geometry, 0.5, use_centroids = TRUE)),
+        as_csquares(.data$geometry, 0.5, use_centroids = TRUE)
+      ),
       csquares2 = ifelse(
         .data$subrect,
         as_csquares(NA_character_),
-        as_csquares(.data$geom2, 0.5, use_centroids = TRUE)),
+        as_csquares(.data$geom2, 0.5, use_centroids = TRUE)
+      ),
       csquares = {
         csq <- .data$csquares
         csq[!.data$subrect] <-
-          as_csquares(paste(.data$csquares[!.data$subrect],
-                            .data$csquares2[!.data$subrect], sep = "|"),
-                      validate = FALSE)
+          as_csquares(
+            paste(
+              .data$csquares[!.data$subrect],
+              .data$csquares2[!.data$subrect],
+              sep = "|"
+            ),
+            validate = FALSE
+          )
         csq |> as_csquares(validate = FALSE)
       }
     ) |>
     sf::st_drop_geometry() |>
     dplyr::select("ICES", "subrect", "csquares") |>
     as_csquares(csquares = "csquares", validate = FALSE)
-  if (any(result$subrect))
+  if (any(result$subrect)) {
     rlang::warn(
-      paste("Input contains ICES subrectangles which are",
-            "incompatible with csquares."))
+      paste(
+        "Input contains ICES subrectangles which are",
+        "incompatible with csquares."
+      )
+    )
+  }
   result
 }
 
@@ -166,9 +184,12 @@ ices_to_csquares <- function (ices_rect) {
 #' @family other-encodings
 #' @export
 ices_from_csquares <- function(csquares) {
-  if (!inherits(csquares, "csquares")) csquares <- as_csquares(csquares)
-  if (typeof(csquares) != "character")
+  if (!inherits(csquares, "csquares")) {
+    csquares <- as_csquares(csquares)
+  }
+  if (typeof(csquares) != "character") {
     csquares <- csquares[[attributes(csquares)$csquares_col]]
+  }
   csquares <- unclass(csquares)
   idx <- !is.na(csquares)
   result <- rep(NA_character_, length(idx))
@@ -181,7 +202,7 @@ ices_from_csquares <- function(csquares) {
       tidyr::unnest("csq") |>
       as_csquares(csquares = "csq", validate = FALSE) |>
       sf::st_as_sf()
-    
+
     result[idx] <-
       geom |>
       dplyr::bind_cols(
@@ -192,22 +213,25 @@ ices_from_csquares <- function(csquares) {
             )
           )
         )
-      )|>
+      ) |>
       dplyr::mutate(
         X = floor(.data$X) + 45,
-        X = ifelse(dplyr::between(.data$X, 1L, 113L),
-                   ices_columns()[.data$X], NA),
-        Y = floor(.data$Y*2L - 71L),
+        X = ifelse(
+          dplyr::between(.data$X, 1L, 113L),
+          ices_columns()[.data$X],
+          NA
+        ),
+        Y = floor(.data$Y * 2L - 71L),
         valid = .data$Y > 0 & .data$Y < 100 & !is.na(.data$X),
         ICES = paste0(.data$Y, .data$X)
       ) |>
       sf::st_drop_geometry() |>
       dplyr::group_by(.data$id) |>
       dplyr::summarise(
-        ICES =
-          stringr::str_flatten(
-            sort(unique(.data$ICES)),
-            collapse = "|"),
+        ICES = stringr::str_flatten(
+          sort(unique(.data$ICES)),
+          collapse = "|"
+        ),
         valid = all(.data$valid)
       ) |>
       dplyr::mutate(ICES = ifelse(.data$valid, .data$ICES, NA)) |>

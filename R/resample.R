@@ -1,7 +1,7 @@
 #' Resample csquares to a different resolution
-#' 
+#'
 #' Resample csquares objects to higher or lower resolutions.
-#' 
+#'
 #' @param x A `csquares` object to be resampled to a different resolution
 #' @param method Method for determining the resolution of the resulting
 #' csquares. Should be one of `"target"`, `"min"`, `"max"`, `"up"`, or
@@ -21,7 +21,7 @@
 #' csq_df <- as_csquares(data.frame(csq = csq,
 #'                                  foobar = letters[1:3]),
 #'                                  csquares = "csq")
-#' 
+#'
 #' ## Resample csquares based on the one with the lowest resolution:
 #' resample_csquares(csq,    "min")
 #'
@@ -42,7 +42,7 @@
 #' ## Resample csquares one step down.
 #' resample_csquares(csq,    "down")
 #' resample_csquares(csq_df, "down")
-#' 
+#'
 #' \donttest{
 #' if (requireNamespace(c("dplyr", "stars"))) {
 #'   ## Csquares objects can inherit from the stars class as well.
@@ -55,11 +55,11 @@
 #'       new_csquares(resolution = 0.1) |>
 #'       ## add a column with some random positive numbers:
 #'       dplyr::mutate(random = .data$csquares |> length() |> rnorm() |> exp())
-#' 
+#'
 #'   ## Resample stars object to lower resolution
 #'   g_sum <- resample_csquares(
 #'     g, resolution = 10, random = sum(random, na.rm = TRUE))
-#' 
+#'
 #'   ## And back to a higher resolution (note that you have lost information
 #'   ## as it was summarised in the previous step)
 #'   resample_csquares(g_sum, "up", random = sum(random, na.rm = TRUE))
@@ -69,24 +69,34 @@
 #' @family csquares-handlers
 #' @export
 resample_csquares <- function(
-    x, method = "target", ..., resolution, magnitude = 1L) {
+  x,
+  method = "target",
+  ...,
+  resolution,
+  magnitude = 1L
+) {
   .by <- .s3_df_stars_prep(x, allow_all_types = TRUE)
-  method   <- rlang::arg_match(method, c("target", "min", "max", "up", "down"))
-  res_mis  <- missing(resolution)
-  is_sf    <- inherits(x, "sf")
+  method <- rlang::arg_match(method, c("target", "min", "max", "up", "down"))
+  res_mis <- missing(resolution)
+  is_sf <- inherits(x, "sf")
   is_stars <- inherits(x, "stars")
-  is_df    <- inherits(x, "data.frame")
-  
-  if (!res_mis && method != "target")
+  is_df <- inherits(x, "data.frame")
+
+  if (!res_mis && method != "target") {
     rlang::warn(sprintf(
-      "`resolution` is specified but not used for method \"%s\"", method))
-  
+      "`resolution` is specified but not used for method \"%s\"",
+      method
+    ))
+  }
+
   if (is_stars) {
     col_names <- names(x)
     x <- as.data.frame(x)
   }
 
-  if (is_sf) x <- sf::st_drop_geometry(x)
+  if (is_sf) {
+    x <- sf::st_drop_geometry(x)
+  }
 
   if (is_df || is_stars) {
     csq <- dplyr::tibble(csq = x[[.by]])
@@ -96,8 +106,10 @@ resample_csquares <- function(
 
   csq <-
     csq |>
-    dplyr::mutate(id = dplyr::row_number(),
-                  csq = strsplit(.data$csq, "|", fixed = TRUE)) |>
+    dplyr::mutate(
+      id = dplyr::row_number(),
+      csq = strsplit(.data$csq, "|", fixed = TRUE)
+    ) |>
     tidyr::unnest("csq") |>
     dplyr::mutate(
       len = nchar(.data$csq),
@@ -107,44 +119,67 @@ resample_csquares <- function(
           min = min(.data$len),
           max = max(.data$len),
           target = {
-            if (res_mis)
+            if (res_mis) {
               rlang::abort(c(
-                x = paste("`resolution` not specified while method,",
-                          "\"target\" requires it"),
-                i = "specify `resolution` and try again"))
+                x = paste(
+                  "`resolution` not specified while method,",
+                  "\"target\" requires it"
+                ),
+                i = "specify `resolution` and try again"
+              ))
+            }
             resolution <- .check_resolution(resolution)
-            6L + attr(resolution, "l10")*4L + (1L - attr(resolution, "l5"))*2L
+            6L +
+              attr(resolution, "l10") * 4L +
+              (1L - attr(resolution, "l5")) * 2L
           },
-          up   = .data$len + 2L*magnitude,
-          down = .data$len - 2L*magnitude
+          up = .data$len + 2L * magnitude,
+          down = .data$len - 2L * magnitude
         )
       },
       target_len = pmax(.data$target_len, 4L),
-      csq = ifelse(.data$len < .data$target_len, {
-        suffix <- 
-          mapply(\(x, y){
-            seq(from = pmin(y, x + 1), to = y, by = 1L) %in%
-              seq(from = 5L, to = y, by = 4L)
-          }, x = .data$len, y = .data$target_len, SIMPLIFY = FALSE) |>
-          lapply(\(x) c("*", ":")[as.numeric(x) + 1] |>
-                   stringr::str_flatten(collapse = "")) |>
-          unlist()
-        paste0(.data$csq, suffix)
-      }, substr(.data$csq, 1L, .data$target_len))
+      csq = ifelse(
+        .data$len < .data$target_len,
+        {
+          suffix <-
+            mapply(
+              \(x, y) {
+                seq(from = pmin(y, x + 1), to = y, by = 1L) %in%
+                  seq(from = 5L, to = y, by = 4L)
+              },
+              x = .data$len,
+              y = .data$target_len,
+              SIMPLIFY = FALSE
+            ) |>
+            lapply(\(x) {
+              c("*", ":")[as.numeric(x) + 1] |>
+                stringr::str_flatten(collapse = "")
+            }) |>
+            unlist()
+          paste0(.data$csq, suffix)
+        },
+        substr(.data$csq, 1L, .data$target_len)
+      )
     ) |>
     expand_wildcards(csquares = "csq") |>
     dplyr::group_by(.data$id) |>
-    dplyr::summarise(csq = 
-                       stringr::str_flatten(
-                         sort(unique(as.character(.data$csq))),
-                         collapse = "|")) |>
+    dplyr::summarise(
+      csq = stringr::str_flatten(
+        sort(unique(as.character(.data$csq))),
+        collapse = "|"
+      )
+    ) |>
     dplyr::pull("csq")
-  
+
   if (is_df || is_stars) {
     x[[.by]] <- csq
     class(x) <- union("csquares", class(x))
-  } else x <- csq
-  if (is_sf) x <- sf::st_as_sf(x)
+  } else {
+    x <- csq
+  }
+  if (is_sf) {
+    x <- sf::st_as_sf(x)
+  }
   if (is_stars) {
     class(x) <- setdiff(class(x), "csquares")
     if (anyDuplicated(x[[.by]]) > 0) {
@@ -161,14 +196,16 @@ resample_csquares <- function(
     }
     resolution <- .nchar_to_csq_res(
       unlist(
-        strsplit(unclass(x$csquares[[1]]),
-                 "|", fixed = TRUE)
-      ))
-    
+        strsplit(unclass(x$csquares[[1]]), "|", fixed = TRUE)
+      )
+    )
+
     grd <- new_csquares(
       sf::st_as_sf(
         as_csquares(x, csquares = .by, validate = FALSE)
-      ), resolution = resolution) |>
+      ),
+      resolution = resolution
+    ) |>
       dplyr::rename(!!.by := "csquares")
     ret <- x |> sf::st_drop_geometry()
     class(ret) <- setdiff(class(ret), "csquares")
@@ -176,8 +213,10 @@ resample_csquares <- function(
       .to_df() |>
       dplyr::mutate(!!.by := as_csquares(.data[[.by]])) |>
       dplyr::left_join(ret, by = .by)
-    x <- stars::st_as_stars(.set_dim(ret, dim(grd)),
-                            dimensions = stars::st_dimensions(grd))
+    x <- stars::st_as_stars(
+      .set_dim(ret, dim(grd)),
+      dimensions = stars::st_dimensions(grd)
+    )
     x <- .s3_finalise(x, .by)
   }
   x

@@ -125,72 +125,72 @@ use \code{resample_csquares()}.
 if (requireNamespace(c("dplyr", "tidyr"))) {
   library(dplyr)
   library(tidyr)
-  
+
   ## Create a csquares object from the orca dataset:
   orca_csq <- as_csquares(orca, csquares = "csquares")
-  
+
   ## Filter values that belong to the killer whale realm:
   orca2 <- filter(orca_csq, orcinus_orca)
-  
+
   ## Mutate the object to hold information on the quadrant:
   orca_csq <- mutate(orca_csq, quadrant = csquares |> as.character() |>
     substr(1,1))
-  
+
   ## Select the quadrant column:
   orca2 <- select(orca_csq, quadrant)
-  
+
   ## Convert it into a tibble:
   orca_csq <- as_tibble(orca_csq)
-  
+
   ## Arrange by quadrant:
   orca2 <- arrange(orca_csq, quadrant)
-  
+
   ## Group by quadrant:
   orca_csq <- group_by(orca_csq, quadrant)
-  
+
   ## Summarise per quadrant:
   summarise(orca_csq, realm_frac = sum(orcinus_orca)/n())
-  
+
   #' Introduce a group split:
   orca2 <- group_split(orca_csq)
-  
+
   ## Ungroup the object:
   orca_csq <- ungroup(orca_csq)
-  
+
   ## Take a slice of the first three rows:
   slice(orca_csq, 1:3)
-  
+
   ## Take a sample of 10 rows with replacement:
   slice_sample(orca_csq, n = 10, replace = TRUE)
-  
+
   ## Rename a column:
   rename(orca_csq, quad = "quadrant")
   rename_with(orca_csq, toupper, starts_with("quad"))
-  
+
   ## Distinct will remove any duplicated rows:
   orca_csq[c(1, 1, 1),] |> distinct()
-  
+
   ## Pivot to a wide format:
   pivot_wider(orca_csq, names_from = "quadrant",
               values_from = "orcinus_orca")
   pivot_wider(orca_csq, names_from = "orcinus_orca",
               values_from = "orcinus_orca",
               id_cols = "quadrant", values_fn = length)
-  
+
   ## Pivot to a long format (note that you can't pivot the
   ## csquares column to long)
   tibble(csq = "1000", a = 1, b = 2, d = 3) |>
     as_csquares(csquares = "csq") |>
     pivot_longer(c("a", "b", "d"), names_to = "letter",
                  values_to = "numeric")
-  
+
   ## Unite two columns into one:
   unite(orca_csq, "quad_realm", any_of(c("quadrant", "orcinus_orca")))
-  
+
   ## As the csquares column gets nested in the example below,
   ## the resulting object is no longer of class csquares:
   orca_nest <- nest(orca_csq, nested_data = c("csquares", "orcinus_orca"))
-  
+
   ## Unnest it:
   unnest(orca_nest, "nested_data")
 }
