@@ -22,22 +22,32 @@ st_as_stars.csquares <-
   function(x, ...) {
     if (inherits(x, c("character", "vctrs_vctr"))) {
       x <- strsplit(x, "|", fixed = TRUE)
-      if (length(x) != 1 && any((lapply(x, length) |> unlist()) > 1))
+      if (length(x) != 1 && any((lapply(x, length) |> unlist()) > 1)) {
         rlang::abort(c(
-          x = paste("Cannot convert csquares object with multiple csquares",
-                    "code per element into stars"),
-          i = paste("Make sure that csquares codes don't contain pipe",
-                    "character ('|')")
+          x = paste(
+            "Cannot convert csquares object with multiple csquares",
+            "code per element into stars"
+          ),
+          i = paste(
+            "Make sure that csquares codes don't contain pipe",
+            "character ('|')"
+          )
         ))
+      }
       x <- unlist(x)
       resolution <- .nchar_to_csq_res(x)
-      if (any(resolution[[1]] != resolution))
+      if (any(resolution[[1]] != resolution)) {
         rlang::abort(c(
-          x = paste("Cannot convert csquares object with csquares codes of",
-                    "variable resolutions"),
-          i = paste("Make sure that all csquares codes have the same number",
-                    "of characters")
+          x = paste(
+            "Cannot convert csquares object with csquares codes of",
+            "variable resolutions"
+          ),
+          i = paste(
+            "Make sure that all csquares codes have the same number",
+            "of characters"
+          )
         ))
+      }
       resolution <- resolution[[1]]
       result <-
         x |>
@@ -50,8 +60,10 @@ st_as_stars.csquares <-
       return(x)
     } else if (inherits(x, "sf")) {
       rlang::abort(c(
-        x = paste("csquares objects inheriting from 'sf' cannot be converted",
-                  "into a 'stars' object")
+        x = paste(
+          "csquares objects inheriting from 'sf' cannot be converted",
+          "into a 'stars' object"
+        )
       ))
     } else if (inherits(x, "data.frame")) {
       .by <- attributes(x)$csquares_col
@@ -60,11 +72,14 @@ st_as_stars.csquares <-
         stars::st_as_stars(x[[.by]]) |>
         dplyr::mutate(
           !!!stats::setNames(rep(NA, length(new_cols)), new_cols),
-          dplyr::across(dplyr::any_of(new_cols), ~{
-            x[[dplyr::cur_column()]] [
-              match(.data[[.by]], .env$x[[.by]])
-            ]
-          })
+          dplyr::across(
+            dplyr::any_of(new_cols),
+            ~ {
+              x[[dplyr::cur_column()]][
+                match(.data[[.by]], .env$x[[.by]])
+              ]
+            }
+          )
         )
       class(grd) <- union("csquares", class(grd))
       attributes(grd)$csquares_col <- .by

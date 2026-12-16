@@ -1,7 +1,10 @@
 ## Pre-render map-data and diagrams to reduce pacakge dependency footprint
 
-if (requireNamespace("DiagrammeR") && requireNamespace("DiagrammeRsvg") &&
-    requireNamespace("xml2")) {
+if (
+  requireNamespace("DiagrammeR") &&
+    requireNamespace("DiagrammeRsvg") &&
+    requireNamespace("xml2")
+) {
   library(DiagrammeR)
   library(DiagrammeRsvg)
   library(xml2)
@@ -46,7 +49,8 @@ strucdf:df -> strucsf:sf;
 strucchar:charcsq -> strucdf:dfcsq;
 strucchar:charcsq -> strucsf:sfcsq;
 }
-") |>
+"
+  ) |>
     export_svg() |>
     read_xml() |>
     as.character() |>
@@ -56,8 +60,10 @@ strucchar:charcsq -> strucsf:sfcsq;
   stop("Required libraries not installed. Please install and try again")
 }
 
-if (requireNamespace("rnaturalearth") &&
-    requireNamespace("rnaturalearthdata")) {
+if (
+  requireNamespace("rnaturalearth") &&
+    requireNamespace("rnaturalearthdata")
+) {
   library(rnaturalearth)
   library(rnaturalearthdata)
   library(sf)
@@ -65,8 +71,10 @@ if (requireNamespace("rnaturalearth") &&
   cur_s2 <- sf_use_s2()
   sf_use_s2(FALSE)
   coast <- ne_countries(scale = "medium", returnclass = "sf") |>
-    st_crop(st_bbox(c(xmin = 2, ymin = 51, xmax = 5, ymax = 53.5),
-                    crs = 4326)) |>
+    st_crop(st_bbox(
+      c(xmin = 2, ymin = 51, xmax = 5, ymax = 53.5),
+      crs = 4326
+    )) |>
     suppressWarnings() |>
     dplyr::select()
   sf_use_s2(cur_s2)

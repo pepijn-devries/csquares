@@ -91,7 +91,7 @@ if (requireNamespace(c("sf", "dplyr"))) {
   library(dplyr)
   orca_sf <- orca |> as_csquares(csquares = "csquares") |> st_as_sf()
   right_table <- data.frame(csquares = c("1000:1", "1004:1"), foo = "bar")
-  
+
   orca_join <- left_join (orca_sf, right_table, by = "csquares")
   orca_join <- right_join(orca_sf, right_table, by = "csquares")
   orca_join <- inner_join(orca_sf, right_table, by = "csquares")

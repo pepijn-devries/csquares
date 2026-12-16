@@ -3,13 +3,17 @@ vec_proxy.csquares <- function(x, ...) {
 }
 
 vec_restore.csquares <- function(x, to, ...) {
-  if (inherits(to, "csquares") && !inherits(x, "csquares")) as_csquares(x) else
-    if (inherits(to, "character")) as_csquares(x, validate = FALSE) else
-      x
+  if (inherits(to, "csquares") && !inherits(x, "csquares")) {
+    as_csquares(x)
+  } else if (inherits(to, "character")) {
+    as_csquares(x, validate = FALSE)
+  } else {
+    x
+  }
 }
 
 #' vctrs methods for csquares objects
-#' 
+#'
 #' Implementations to support csquare vctrs operations. There is no need to
 #' call these functions directly.
 #' @param x,y Vector types.
@@ -35,25 +39,35 @@ vec_cast.csquares <- function(x, to, ...) {
 #' @method vec_cast.csquares csquares
 #' @export
 vec_cast.csquares.csquares <- function(x, to, ...) {
-  if (inherits(to, "csquares")) x else if (inherits(to, "character"))
-    as.character(x) else
-      rlang::abort("Unable to cast csquares")
+  if (inherits(to, "csquares")) {
+    x
+  } else if (inherits(to, "character")) {
+    as.character(x)
+  } else {
+    rlang::abort("Unable to cast csquares")
+  }
 }
 
 #' @name vctrs
 #' @method vec_cast.csquares character
 #' @export
 vec_cast.csquares.character <- function(x, to, ...) {
-  if (inherits(to, "csquares")) as_csquares(x) else
+  if (inherits(to, "csquares")) {
+    as_csquares(x)
+  } else {
     rlang::abort("Unable to cast csquares")
+  }
 }
 
 #' @name vctrs
 #' @method vec_cast.csquares default
 #' @export
 vec_cast.csquares.default <- function(x, to, ...) {
-  if (inherits(to, "csquares")) as_csquares(x) else
+  if (inherits(to, "csquares")) {
+    as_csquares(x)
+  } else {
     rlang::abort("Unable to cast csquares")
+  }
 }
 
 #' @name vctrs
@@ -88,10 +102,16 @@ vec_ptype2.csquares.default <- function(x, y, ..., x_arg = "x", y_arg = "y") {
 }
 
 .vec_char_only <- function(x) {
-  if (typeof(x) != "character")
+  if (typeof(x) != "character") {
     rlang::abort(c(
-      x = paste("Vector operations on `csquare` are only allowed if",
-                "they inherit `character`."),
-      i = paste("If `x` inherits from `data.frame` or `stars`, pull the",
-                "csquares column from that object.")))
+      x = paste(
+        "Vector operations on `csquare` are only allowed if",
+        "they inherit `character`."
+      ),
+      i = paste(
+        "If `x` inherits from `data.frame` or `stars`, pull the",
+        "csquares column from that object."
+      )
+    ))
+  }
 }

@@ -1,6 +1,7 @@
-csquares v0.1.1.0003
+csquares v0.1.1.0004
 -------------
 
+* Formatted code with [Air](https://posit-dev.github.io/air/)
 * Addressed `jarl` issues as reported by
   [robitalic](https://github.com/ropensci/software-review/issues/830#issuecomment-7779429720)
 * Added rOpenSci badge to README

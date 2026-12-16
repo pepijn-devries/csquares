@@ -57,21 +57,30 @@ as_csquares.default <- function(x, resolution, csquares, ...) {
 #' @name as_csquares
 #' @export
 as_csquares.character <- function(
-  x, resolution, csquares, validate = TRUE, ...) {
+  x,
+  resolution,
+  csquares,
+  validate = TRUE,
+  ...
+) {
   x <- vctrs::new_vctr(x, class = c("csquares", "character"))
   if (validate && length(x) > 0) {
-    check <- tryCatch({
-      has_wildcards <- grepl("*", x, fixed = TRUE)
-      if (any(has_wildcards)) {
-        x[has_wildcards] <- expand_wildcards(x[has_wildcards] |> unclass())
-      }
-      validate_csquares(x)
-    }, error = function(e) FALSE)
-    if (!check)
+    check <- tryCatch(
+      {
+        has_wildcards <- grepl("*", x, fixed = TRUE)
+        if (any(has_wildcards)) {
+          x[has_wildcards] <- expand_wildcards(x[has_wildcards] |> unclass())
+        }
+        validate_csquares(x)
+      },
+      error = function(e) FALSE
+    )
+    if (!check) {
       rlang::abort(c(
         x = "Could not translate coordinates",
         i = "Check the formating of your c-squares codes"
       ))
+    }
   }
   x
 }
@@ -84,10 +93,14 @@ as_csquares.numeric <- function(x, resolution = 1, csquares, ...) {
   } else {
     rlang::abort(
       c(
-        x = paste("Numeric values can only be converted to c-squares in a two",
-                  "column matrix form"),
-        i = paste("Make sure your numbers represent two columns (x and y",
-                  "coordinates) in a matrix")
+        x = paste(
+          "Numeric values can only be converted to c-squares in a two",
+          "column matrix form"
+        ),
+        i = paste(
+          "Make sure your numbers represent two columns (x and y",
+          "coordinates) in a matrix"
+        )
       )
     )
   }
@@ -97,14 +110,15 @@ as_csquares.numeric <- function(x, resolution = 1, csquares, ...) {
 #' @export
 as_csquares.data.frame <- function(x, resolution = 1, csquares, ...) {
   if (missing(csquares)) {
-    if (inherits(x, "csquares")) return(x)
+    if (inherits(x, "csquares")) {
+      return(x)
+    }
     resolution <- .check_resolution(resolution)
 
     dat <- .csquares_generic(x, resolution)
     csquares <- make.names(c(colnames(x), "csquares"), unique = TRUE)
     csquares <- csquares[[length(csquares)]]
     x[[csquares]] <- dat
-
   } else {
     x[[csquares]] <- as_csquares(x[[csquares]], ...)
   }
@@ -115,17 +129,33 @@ as_csquares.data.frame <- function(x, resolution = 1, csquares, ...) {
 #' @rdname as_csquares
 #' @export
 as_csquares.sf <- function(
-  x, resolution = 1, csquares, ..., use_centroids = TRUE) {
-  if (inherits(x, "csquares")) return(x)
-  if (use_centroids) x <- sf::st_centroid(x)
+  x,
+  resolution = 1,
+  csquares,
+  ...,
+  use_centroids = TRUE
+) {
+  if (inherits(x, "csquares")) {
+    return(x)
+  }
+  if (use_centroids) {
+    x <- sf::st_centroid(x)
+  }
   .csquares_spatial(x, resolution)
 }
 
 #' @rdname as_csquares
 #' @export
 as_csquares.sfc <- function(
-  x, resolution = 1, csquares, ..., use_centroids = TRUE) {
-  if (use_centroids) x <- sf::st_centroid(x)
+  x,
+  resolution = 1,
+  csquares,
+  ...,
+  use_centroids = TRUE
+) {
+  if (use_centroids) {
+    x <- sf::st_centroid(x)
+  }
   .csquares_spatial(x, resolution)
 }
 
@@ -146,7 +176,9 @@ as_csquares.stars <- function(x, resolution = 1, csquares, ...) {
     sf::st_transform(4326) |>
     sf::st_coordinates() |>
     .csquares_generic(resolution)
-  if (inherits(x, "sfc")) return(csq)
+  if (inherits(x, "sfc")) {
+    return(csq)
+  }
   nms <- make.names(c(names(x), "csquares"), unique = TRUE)
   nms <- nms[[length(nms)]]
   x[[nms]] <- csq
@@ -155,14 +187,14 @@ as_csquares.stars <- function(x, resolution = 1, csquares, ...) {
 
 .csquares_generic <- function(x, resolution) {
   l10 <- as.integer(attributes(resolution)$l10)
-  l5  <- as.integer(attributes(resolution)$l5)
+  l5 <- as.integer(attributes(resolution)$l5)
   res <- as.numeric(resolution)
 
   # Exact power-of-10 scale factor (no 32-bit integer overflow; doubles
   # are exact up to 2^53)
   dec_places <- max(0L, l10)
-  scale      <- 10^dec_places
-  res_int    <- round(res * scale)
+  scale <- 10^dec_places
+  res_int <- round(res * scale)
 
   x <-
     x |>
@@ -181,13 +213,14 @@ as_csquares.stars <- function(x, resolution = 1, csquares, ...) {
     x |>
     dplyr::mutate(
       quadrant = (0L + 4L * (.data$x < 0)) +
-        (2L + 2L * xor(.data$x >= 0, .data$y >= 0)) - 1L,
+        (2L + 2L * xor(.data$x >= 0, .data$y >= 0)) -
+        1L,
       # Convert coordinates to exact scaled integer-valued doubles
       xi = trunc(signif(abs(.data$x), 15) * scale),
       yi = trunc(signif(abs(.data$y), 15) * scale),
       # Clamp +/-180 and +/-90 inward by 1 scaled unit
       xi = ifelse(.data$xi >= 180 * scale, 180 * scale - 1, .data$xi),
-      yi = ifelse(.data$yi >=  90 * scale,  90 * scale - 1, .data$yi),
+      yi = ifelse(.data$yi >= 90 * scale, 90 * scale - 1, .data$yi),
       # Snap to exact lower-limit cell in scaled integer units
       xi = (.data$xi %/% res_int) * res_int,
       yi = (.data$yi %/% res_int) * res_int,
@@ -199,15 +232,20 @@ as_csquares.stars <- function(x, resolution = 1, csquares, ...) {
           rep(seq_len(l10 + 1L), each = length(.data$xi)),
           dim = c(length(.data$xi), l10 + 1L, 2L)
         ) |>
-          apply(2, function(idx, x1, y1) {
-            k          <- idx[1L]
-            last_digit <- k == (l10 + 1L)
-            div        <- 10^(dec_places - (k - 1L))
-            vals       <- (cbind(y1, x1) %/% div) %% 10
-            vals       <- cbind(.digit_check(vals), vals)
-            vals[last_digit & l5 == 1L, 2:3] <- ""
-            apply(vals, 1, paste0, collapse = "")
-          }, x1 = .data$xi, y1 = .data$yi) |>
+          apply(
+            2,
+            function(idx, x1, y1) {
+              k <- idx[1L]
+              last_digit <- k == (l10 + 1L)
+              div <- 10^(dec_places - (k - 1L))
+              vals <- (cbind(y1, x1) %/% div) %% 10
+              vals <- cbind(.digit_check(vals), vals)
+              vals[last_digit & l5 == 1L, 2:3] <- ""
+              apply(vals, 1, paste0, collapse = "")
+            },
+            x1 = .data$xi,
+            y1 = .data$yi
+          ) |>
           (\(m) {
             if (is.null(dim(m))) {
               stringr::str_flatten(m[m != ""], collapse = ":")
@@ -216,17 +254,19 @@ as_csquares.stars <- function(x, resolution = 1, csquares, ...) {
             }
           })()
       },
-      csquares = 
-        apply(
-          cbind(
-            sprintf("%1i%1i%02i", .data$quadrant, .data$y_cur, .data$x_cur),
-            .data$digits
-          ),
-          1, \(r) stringr::str_flatten(r[r != ""], collapse = ":"))
+      csquares = apply(
+        cbind(
+          sprintf("%1i%1i%02i", .data$quadrant, .data$y_cur, .data$x_cur),
+          .data$digits
+        ),
+        1,
+        \(r) stringr::str_flatten(r[r != ""], collapse = ":")
+      )
     ) |>
     dplyr::group_by(dplyr::across(dplyr::any_of("L3"))) |>
     dplyr::summarise(
-      csquares = stringr::str_flatten(.data$csquares, collapse = "|")) |>
+      csquares = stringr::str_flatten(.data$csquares, collapse = "|")
+    ) |>
     dplyr::pull("csquares") |>
     c.csquares()
 
