@@ -6,7 +6,7 @@ crds <-
 
 crds_sf <- crds |> as_csquares(10) |> st_as_sf()
 
-crds_sf2 <- crds |> apply(1, st_point, simplify = F) |> tibble() |>
+crds_sf2 <- crds |> apply(1, st_point, simplify = FALSE) |> tibble() |>
   rename("geom" = 1) |> st_as_sf(crs = 4326)
 
 codes <-

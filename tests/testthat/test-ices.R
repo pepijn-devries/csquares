@@ -19,7 +19,7 @@ test_that(
       td <- tempdir()
       utils::download.file(
         "https://gis.ices.dk/shapefiles/ICES_rectangles.zip", fl,
-        quiet = TRUE)
+        mode = "wb", quiet = TRUE)
       utils::unzip(fl, exdir = td)
       fs <- list.files(td, "\\.shp$", full.names = TRUE)
       ices <- sf::st_read(fs, quiet = TRUE)

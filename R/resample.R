@@ -147,7 +147,7 @@ resample_csquares <- function(
   if (is_sf) x <- sf::st_as_sf(x)
   if (is_stars) {
     class(x) <- setdiff(class(x), "csquares")
-    if (x[[.by]] |> duplicated() |> any()) {
+    if (anyDuplicated(x[[.by]]) > 0) {
       x <-
         x |>
         dplyr::summarise(..., .by = dplyr::all_of(.by))

@@ -130,7 +130,7 @@ if (requireNamespace(c("dplyr", "tidyr"))) {
   orca_csq <- as_csquares(orca, csquares = "csquares")
   
   ## Filter values that belong to the killer whale realm:
-  orca2 <- filter(orca_csq, orcinus_orca == TRUE)
+  orca2 <- filter(orca_csq, orcinus_orca)
   
   ## Mutate the object to hold information on the quadrant:
   orca_csq <- mutate(orca_csq, quadrant = csquares |> as.character() |>
