@@ -462,7 +462,7 @@ in_csquares(orca$csquares, "1***:*") |>
 #> 
 #> FALSE  TRUE 
 #>  1619   439 
- 
+
 ## Also same as above
 in_csquares(orca$csquares, "1***", strict = FALSE) |>
   table()
