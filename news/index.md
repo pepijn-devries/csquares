@@ -1,7 +1,9 @@
 # Changelog
 
-## csquares v0.1.1.0002
+## csquares v0.1.1.0003
 
+- Addressed `jarl` issues as reported by
+  [robitalic](https://github.com/ropensci/software-review/issues/830#issuecomment-7779429720)
 - Added rOpenSci badge to README
 - Fix for failing test
 
