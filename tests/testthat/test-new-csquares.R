@@ -59,7 +59,7 @@ test_that("C-squares coordinates from new_csquares form a regular grid", {
 
 test_that("Fine grids near N0, E0 don't produce duplicated csquares", {
   expect_false({
-    fine_grid |> pull("csquares") |> as.vector() |> duplicated() |> any()
+    anyDuplicated(fine_grid |> pull("csquares") |> as.vector()) > 0
   })
 })
 
