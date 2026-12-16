@@ -11,6 +11,8 @@ checks](https://badges.cranchecks.info/worst/csquares.svg)](https://cran.r-proje
 [![csquares status
 badge](https://pepijn-devries.r-universe.dev/badges/csquares)](https://pepijn-devries.r-universe.dev/csquares)
 [![codecov](https://codecov.io/gh/pepijn-devries/csquares/graph/badge.svg?token=WCN5V5KJTH)](https://app.codecov.io/gh/pepijn-devries/csquares)
+[![Status at rOpenSci Software Peer
+Review](https://badges.ropensci.org/830_status.svg)](https://github.com/ropensci/software-review/issues/830)
 <!-- badges: end -->
 
 The Concise Spatial QUery And REpresentation System (c-squares) are
@@ -92,9 +94,6 @@ bounding box.
 ``` r
 st_bbox(c(xmin = 5.0, xmax = 5.5, ymin = 52.5, ymax = 53), crs = 4326) |>
   new_csquares(resolution = 0.1)
-#> Registered S3 method overwritten by 'stars':
-#>   method                  from
-#>   st_interpolate_aw.stars sf
 #> stars object with 2 dimensions and 1 attribute
 #> attribute(s):
 #>      csquares  
