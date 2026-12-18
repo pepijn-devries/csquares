@@ -1,6 +1,8 @@
-csquares v0.1.1.0004
+csquares v0.1.1.0005
 -------------
 
+* Added simplified world map for demonstration purposes in
+  [commit e17fa65](https://github.com/pepijn-devries/csquares/commit/e17fa65c711a90de0409239be2dcb8675da1e4cd)
 * Formatted code with [Air](https://posit-dev.github.io/air/) in
   [commit a2ab944](https://github.com/pepijn-devries/csquares/commit/a2ab9444e843010a8e3cba68be3009157f98462f)
 * Addressed `jarl` issues as reported by
