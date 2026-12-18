@@ -62,7 +62,8 @@ strucchar:charcsq -> strucsf:sfcsq;
 
 if (
   requireNamespace("rnaturalearth") &&
-    requireNamespace("rnaturalearthdata")
+  requireNamespace("rnaturalearthdata") &&
+  requireNamespace("RColorBrewer")
 ) {
   library(rnaturalearth)
   library(rnaturalearthdata)
@@ -79,6 +80,11 @@ if (
     dplyr::select()
   sf_use_s2(cur_s2)
   save(coast, file = file.path("inst", "coast.rdata"), compress = TRUE)
+  
+  world <-
+    rnaturalearthdata::coastline50 |> sf::st_as_sfc() |>
+    sf::st_simplify(dTolerance = 50000)
+  save(world, file = file.path("inst", "world.rdata"), compress = TRUE)
 } else {
   stop("Required libraries not installed. Please install and try again")
 }
