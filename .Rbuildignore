@@ -10,3 +10,5 @@
 ^_pkgdown\.yml$
 ^Meta$
 ^data-raw$
+^[.]?air[.]toml$
+^\.vscode$
