@@ -16,16 +16,14 @@ knitr::opts_chunk$set(
 )
 ```
 
-```{r setup, message=FALSE, warning=FALSE}
-library(csquares)
-library(sf)
-library(dplyr)
-```
-
 When working with grid encoding systems like CSquares, you should be aware of
 boundary cases. This is demonstrated with a set op evenly distributed points:
 
-```{r define-points}
+```{r define-points, message=FALSE, warning=FALSE}
+library(csquares)
+library(sf)
+library(dplyr)
+
 pts <-
   expand.grid(
     x = seq(-0.11, 0.11, by = 0.01),
