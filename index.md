@@ -66,9 +66,12 @@ orca_sf <-
   st_as_sf() |>
   st_transform(crs = "+proj=robin +lon_0=0 +x_0=0 +y_0=0")
 
+load(system.file("world.rdata", package = "csquares"))
+
 ## Make a plot of the spatial data
 ggplot(orca_sf) +
   geom_sf(aes(fill = orcinus_orca)) +
+  geom_sf(data = world, col = "#00000044") +
   coord_sf(expand = FALSE)
 ```
 

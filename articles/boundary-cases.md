@@ -1,17 +1,14 @@
 # On the Edge
 
-``` r
-
-library(csquares)
-library(sf)
-library(dplyr)
-```
-
 When working with grid encoding systems like CSquares, you should be
 aware of boundary cases. This is demonstrated with a set op evenly
 distributed points:
 
 ``` r
+
+library(csquares)
+library(sf)
+library(dplyr)
 
 pts <-
   expand.grid(

@@ -1,12 +1,21 @@
 # Changelog
 
-## csquares v0.1.1.0004
+## csquares v0.1.1.0005
 
-- Formatted code with [Air](https://posit-dev.github.io/air/)
+- Added simplified world map for demonstration purposes in [commit
+  e17fa65](https://github.com/pepijn-devries/csquares/commit/e17fa65c711a90de0409239be2dcb8675da1e4cd)
+- Formatted code with [Air](https://posit-dev.github.io/air/) in [commit
+  a2ab944](https://github.com/pepijn-devries/csquares/commit/a2ab9444e843010a8e3cba68be3009157f98462f)
 - Addressed `jarl` issues as reported by
-  [robitalic](https://github.com/ropensci/software-review/issues/830#issuecomment-7779429720)
-- Added rOpenSci badge to README
-- Fix for failing test
+  [robitalec](https://github.com/ropensci/software-review/issues/830#issuecomment-7779429720)
+  in [commit
+  0a71545](https://github.com/pepijn-devries/csquares/commit/0a71545042bdb3b9772d92f3dec1069c8d76d000)
+- Added rOpenSci badge to README in [commit
+  014e831](https://github.com/pepijn-devries/csquares/commit/014e831e6afd63f607a0f711663f2a0b958de4d1)
+- Fix for failing test as reported by
+  [maurolepore](https://github.com/ropensci/software-review/issues/830#issuecomment-7112997864)
+  in [commit
+  39d06a](https://github.com/pepijn-devries/csquares/commit/39d06a04a5783f484e3b7dcb6d66d9036ce38cf9)
 
 ## csquares v0.1.1
 
