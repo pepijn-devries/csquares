@@ -25,32 +25,10 @@
 #' @family csquares-handlers
 #' @export
 expand_wildcards <- function(x, csquares, ...) {
-  is_char <- inherits(x, "character")
-  copy <- NULL
-  if (missing(csquares)) {
-    if (inherits(x, "data.frame")) {
-      rlang::abort(c(
-        x = "`csquares` argument is missing",
-        i = "Specify which column contains csquares codes"
-      ))
-    }
-  } else {
-    if (is_char) {
-      rlang::abort(c(
-        x = paste(
-          "Cannot assign `csquares` column when `x` inherits",
-          "from `character`"
-        ),
-        i = "Coerce `x` to a data.frame or omit the `csquares` argument"
-      ))
-    }
-  }
-  if (inherits(x, "data.frame")) {
-    copy <- x
-    x <- dplyr::tibble(codes = x[[csquares]] |> unclass())
-  } else {
-    x <- dplyr::tibble(codes = x)
-  }
+  csquares_missing <- missing(csquares)
+  prep <- .validate_wildcard_input(x, csquares, csquares_missing)
+  copy <- prep$copy
+  x <- prep$tbl
 
   x <-
     x |>
@@ -66,10 +44,50 @@ expand_wildcards <- function(x, csquares, ...) {
     ) |>
     tidyr::unnest("wildcard_pos")
 
-  wildcard_opts <-
-    dplyr::tibble(
-      wildcard_pos = x$wildcard_pos |> unique() |> sort()
-    ) |>
+  wildcard_opts <- .get_wildcard_options(x$wildcard_pos)
+  x <- .expand_wildcard_codes(x, wildcard_opts)
+
+  if (csquares_missing) {
+    x
+  } else {
+    dplyr::mutate(copy, !!csquares := x) |>
+      as_csquares(csquares = csquares)
+  }
+}
+
+.validate_wildcard_input <- function(x, csquares, csquares_missing) {
+  is_char <- inherits(x, "character")
+  if (csquares_missing) {
+    if (inherits(x, "data.frame")) {
+      rlang::abort(c(
+        x = "`csquares` argument is missing",
+        i = "Specify which column contains csquares codes"
+      ))
+    }
+    return(list(tbl = dplyr::tibble(codes = x), copy = NULL))
+  }
+  if (is_char) {
+    rlang::abort(c(
+      x = paste(
+        "Cannot assign `csquares` column when `x` inherits",
+        "from `character`"
+      ),
+      i = "Coerce `x` to a data.frame or omit the `csquares` argument"
+    ))
+  }
+  if (inherits(x, "data.frame")) {
+    return(list(
+      tbl = dplyr::tibble(codes = x[[csquares]] |> unclass()),
+      copy = x
+    ))
+  }
+  list(tbl = dplyr::tibble(codes = x), copy = NULL)
+}
+
+.get_wildcard_options <- function(wildcard_pos) {
+  dplyr::tibble(
+    wildcard_pos = wildcard_pos |> unique() |> sort()
+  ) |>
     dplyr::mutate(
       type = dplyr::recode_values(
         .data$wildcard_pos,
@@ -92,9 +110,10 @@ expand_wildcards <- function(x, csquares, ...) {
       ),
       "type"
     )
+}
 
-  x <-
-    x |>
+.expand_wildcard_codes <- function(x, wildcard_opts) {
+  x |>
     dplyr::left_join(wildcard_opts, "wildcard_pos") |>
     dplyr::group_by(.data$codes, .data$row, .data$code_id) |>
     dplyr::summarise(
@@ -132,10 +151,4 @@ expand_wildcards <- function(x, csquares, ...) {
     dplyr::arrange(.data$row) |>
     dplyr::pull("codes_exp") |>
     as_csquares()
-  if (missing(csquares)) {
-    x
-  } else {
-    dplyr::mutate(copy, !!csquares := x) |>
-      as_csquares(csquares = csquares)
-  }
 }
