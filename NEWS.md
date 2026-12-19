@@ -1,6 +1,9 @@
-csquares v0.1.1.0005
+csquares v0.1.1.0006
 -------------
 
+* Merged `"csquares-objects"` and `"tidy"` vignettes into a single vignette,
+  which is used as 'Get started' `pkgdown` page. As suggested by
+  [robitalec](https://github.com/ropensci/software-review/issues/830#issuecomment-7779429720)
 * Added simplified world map for demonstration purposes in
   [commit e17fa65](https://github.com/pepijn-devries/csquares/commit/e17fa65c711a90de0409239be2dcb8675da1e4cd)
 * Formatted code with [Air](https://posit-dev.github.io/air/) in
