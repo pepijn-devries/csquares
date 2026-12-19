@@ -31,9 +31,15 @@ test_that("Created simple features object is valid", {
   })
 })
 
-test_that("Translating csquares to coordinates and back yield the same csquares", {
-  expect_identical(orca_sf$csquares, orca_back$csquares)
-})
+test_that(
+  paste(
+    "Translating csquares to coordinates",
+    "and back yield the same csquares"
+  ),
+  {
+    expect_identical(orca_sf$csquares, orca_back$csquares)
+  }
+)
 
 test_that("Csquares are used from csquares object", {
   expect_s3_class(st_as_sfc(orca_csq[1:10, ]), "sfc")

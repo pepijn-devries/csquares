@@ -36,7 +36,15 @@ World Meteorological Organization (WMO) 10&deg; by 10&deg; squares.
 
 `r if (requireNamespace("ggplot2")) "This is illustrated in the figure below:"`
 
-```{r, echo = FALSE, warning=FALSE, message=FALSE, fig.width = 12, fig.height = 6, dpi = 75, fig.align = "center", eval=requireNamespace("ggplot2")}
+```{r}
+#| echo: false
+#| warning: false
+#| message: false
+#| fig.width: 12
+#| fig.height: 6
+#| fig.align: 'center'
+#| dpi: 75
+#| eval: requireNamespace("ggplot2")
 library(ggplot2)
 library(dplyr)
 library(sf)
@@ -60,7 +68,8 @@ ggplot(data = wmo) +
   annotate(
     geom = "label",
     x = c(-90, 90, -90, 90), y = c(45, 45, -45, -45),
-    label = c("NW\n(7 - - -)", "NE\n(1 - - -)", "SW\n(5 - - -)", "SE\n(3 - - -)"),
+    label = c("NW\n(7 - - -)", "NE\n(1 - - -)",
+              "SW\n(5 - - -)", "SE\n(3 - - -)"),
     hjust = 0.5,
     vjust = 0.5,
     size = 7,
@@ -142,8 +151,9 @@ htmltools::includeHTML(system.file("diagram.html", package = "csquares"))
 
 #### Using characters
 
-The simplest way of creating a `csquares` object, is by coercing other objects with `as_csquares()`.
-The example below shows how to create a `csquares` object from a vector of `characters`:
+The simplest way of creating a `csquares` object, is by coercing other objects
+with `as_csquares()`. The example below shows how to create a `csquares` object
+from a vector of `characters`:
 
 ```{r create-csquares}
 csquares_char <- as_csquares(c("1000", "3000", "5000", "7000"))
@@ -153,8 +163,9 @@ The resulting object will also inherit the `character` class.
 
 #### Using data.frames
 
-Perhaps a more useful format is a `data.frame`, as you can add data associated with the spatial squares.
-You can cast the previous object to a `data.frame` and it will automatically inherit the `csquares` class:
+Perhaps a more useful format is a `data.frame`, as you can add data associated
+with the spatial squares. You can cast the previous object to a `data.frame`
+and it will automatically inherit the `csquares` class:
 
 ```{r csquares-data.frame}
 csquares_df <- as.data.frame(csquares_char)
@@ -162,9 +173,10 @@ csquares_df <- as.data.frame(csquares_char)
 class(csquares_df)
 ```
 
-This means that you can apply all operations that you could apply to a normal `data.frame`. This includes
-[tidyverse](https://tidyverse.org/) operations as explained in more detail in the
-[Tidy Operators](#tidy-ops) section. For example, you can add columns with data:
+This means that you can apply all operations that you could apply to a normal
+`data.frame`. This includes [tidyverse](https://tidyverse.org/) operations as
+explained in more detail in then [Tidy Operators](#tidy-ops) section. For
+example, you can add columns with data:
 
 ```{r csquares-obj-mut, message=FALSE}
 library(dplyr)
@@ -174,8 +186,9 @@ csquares_df <-
   mutate(dummy = 1:4)
 ```
 
-You can also cast a plain `data.frame` to a csquares object. In that case, your `data.frame` should already
-contain a column with csquares codes. All you have to do is specify which column this is:
+You can also cast a plain `data.frame` to a csquares object. In that case, your
+`data.frame` should already contain a column with csquares codes. All you have
+to do is specify which column this is:
 
 ```{r plain-df}
 orca_csq <- as_csquares(orca, csquares = "csquares")
@@ -183,8 +196,9 @@ orca_csq <- as_csquares(orca, csquares = "csquares")
 
 #### Using Simple Features (sf)
 
-Remember that csquares encode geographic rectangles, so it makes sense to include this spatial information
-in the `data.frame`. This is achieved by coercing a `csquares` `data.frame` to a simple features (`sf`) object.
+Remember that csquares encode geographic rectangles, so it makes sense to
+include this spatial information in the `data.frame`. This is achieved by
+coercing a `csquares` `data.frame` to a simple features (`sf`) object.
 It too will automatically inherit the `csquares` class:
 
 ```{r csquares-sf, message=FALSE}
@@ -192,16 +206,19 @@ library(sf)
 csquares_sf <- st_as_sf(csquares_df)
 ```
 
-The object `csquares_sf` now has a column holding the csquares codes and a column containing the corresponding geometric
-features. Both should represent the same spatial object. But be careful! Not all methods are aware of this, so
+The object `csquares_sf` now has a column holding the csquares codes and a
+column containing the corresponding geometric features. Both should represent
+the same spatial object. But be careful! Not all methods are aware of this, so
 modifying the geometric column might break this association.
 
 #### Using Spatiotemporal Arrays (stars)
 
-`csquares` objects inheriting from the `stars` are a little trickier. This is because there are more constraints: You
-cannot include just any csquares at any location with varying resolutions. At the moment `csquares` only support
-regular linear grids where each grid cell size is the same as that of the associated csquares. To create a `csquares` `stars`
-object, you have to provide a bounding box and a resolution in degrees:
+`csquares` objects inheriting from the `stars` are a little trickier. This is
+because there are more constraints: You cannot include just any csquares at any
+location with varying resolutions. At the moment `csquares` only support
+regular linear grids where each grid cell size is the same as that of the
+associated csquares. To create a `csquares` `stars` object, you have to provide
+a bounding box and a resolution in degrees:
 
 ```{r csquares-stars, message=FALSE}
 library(stars)
@@ -209,9 +226,11 @@ library(stars)
 csquares_stars <- new_csquares(csquares_sf, resolution = 10L)
 ```
 
-Even though we use the `csquares_sf` object to create the grid, it doesn't include any of the columns from the `sf` object
-in the resulting `stars` object. That is because only the bounding box of `csquares_sf` is used to create `csquares_stars`.
-You can add information to the grid by matching the csquares codes:
+Even though we use the `csquares_sf` object to create the grid, it doesn't
+include any of the columns from the `sf` object in the resulting `stars`
+object. That is because only the bounding box of `csquares_sf` is used to
+create `csquares_stars`. You can add information to the grid by matching the
+csquares codes:
 
 ```{r csquares-stars-fill}
 ## create an empty column:
@@ -233,12 +252,11 @@ csquares_stars <-
 
 ### Validation
 
-When creating a csquares object with `as_csquares`, it is not allowed to pass illegal codes,
-or codes with wildcards (see `vignette("wildcards")`). It will throw an error. You could try to
-work around this and
-create a fake `csquares` object by assigning the class manually to an illegal code. However,
-if you test its validity
-you will see that it is not going to fly:
+When creating a csquares object with `as_csquares`, it is not allowed to pass
+illegal codes, or codes with wildcards (see `vignette("wildcards")`). It will
+throw an error. You could try to work around this and create a fake `csquares`
+object by assigning the class manually to an illegal code. However,
+if you test its validity you will see that it is not going to fly:
 
 ```{r validate}
 ## Let's create a fake csquares object with a code that is merely impossible:
@@ -253,8 +271,8 @@ validate_csquares(csquares_char)
 ```
 
 Note that when inheriting from the `character` class, you can
-`?substr` the code. But you have to be careful, a substring is not automatically
-a valid C-squares code.
+`?substr` the code. But you have to be careful, a substring is not
+automatically a valid C-squares code.
 
 ```{r validate-substr}
 as_csquares("1500:225:372") |>
@@ -269,8 +287,8 @@ as_csquares("1500:225:372") |>
 ## Tidyverse Operators{#tidy-ops}
 
 `csquares` objects can inherit properties from different parents as
-illustrated in the section [Constructors](#constructors). When a `csquares` object
-inherits from the class `data.frame()`, you can apply many
+illustrated in the section [Constructors](#constructors). When a `csquares`
+object inherits from the class `data.frame()`, you can apply many
 [tidyverse](https://tidyverse.org/) operations while preserving the
 `csquares` properties of the object. When you create a `csquares` object
 from a `character()`, you cannot use tidyverse operations as it doesn't
@@ -292,8 +310,8 @@ char_csq <- as_csquares(c("1000", "3000"))
 class(char_csq)
 ```
 
-So let's start by creating a `csquares` object that does inherit from the `data.frame()` class. It will be used in
-examples shown in this vignette.
+So let's start by creating a `csquares` object that does inherit from the
+`data.frame()` class. It will be used in examples shown in this vignette.
 
 ```{r yes-tidy}
 ## create a csquares object with geometries:
