@@ -43,10 +43,13 @@ library(sf)
 
 wmo <-
   new_csquares(c(xmin = -180, xmax = 180, ymin = -90, ymax = 90) |>
-                 st_bbox(crs = 4326), 10)
+                 st_bbox(crs = 4326), 10) |>
+  st_as_sf() |>
+  mutate(code = as.character(csquares))
 
 load(system.file("world.rdata", package = "csquares"))
-ggplot(data = wmo |> st_as_sf() |> mutate(code = as.character(csquares))) +
+
+ggplot(data = wmo) +
   geom_sf(data = world, col = "grey", lwd = 1) +
   geom_sf(col = "black", lty = "dotted", fill = NA) +
   geom_sf_text(aes(label = code), size = 3) +
