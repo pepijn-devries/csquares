@@ -1,0 +1,385 @@
+---
+title: "Get Started"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Get Started}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>"
+)
+```
+
+```{r setup}
+library(csquares)
+```
+
+## Introduction
+
+The C-squares code always start with 4 digits which are conform the
+World Meteorological Organization (WMO) 10&deg; by 10&deg; squares.
+
+* First digit (Global Quadrant): Shows which quarter of the globe the square
+  is in:
+	* 1 = Northeast (North latitude, East longitude)
+	* 3 = Southeast (South latitude, East longitude)
+	* 5 = Southwest (South latitude, West longitude)
+	* 7 = Northwest (North latitude, West longitude)
+* Second digit (Latitude): The tens place of the latitude
+  (0 to 8, representing 0&deg; to 80&deg;).
+* Third and fourth digits (Longitude): The hundreds and tens places of
+  the longitude (00 to 17, representing 000&deg; to 170&deg;).
+
+`r if (requireNamespace("ggplot2")) "This is illustrated in the figure below:"`
+
+```{r, echo = FALSE, warning=FALSE, message=FALSE, fig.width = 12, fig.height = 6, dpi = 75, fig.align = "center", eval=requireNamespace("ggplot2")}
+library(ggplot2)
+library(dplyr)
+library(sf)
+
+wmo <-
+  new_csquares(c(xmin = -180, xmax = 180, ymin = -90, ymax = 90) |>
+                 st_bbox(crs = 4326), 10)
+
+load(system.file("world.rdata", package = "csquares"))
+ggplot(data = wmo |> st_as_sf() |> mutate(code = as.character(csquares))) +
+  geom_sf(data = world, col = "grey", lwd = 1) +
+  geom_sf(col = "black", lty = "dotted", fill = NA) +
+  geom_sf_text(aes(label = code), size = 3) +
+  geom_vline(aes(xintercept = 0)) +
+  geom_hline(aes(yintercept = 0)) +
+  annotate(
+    geom = "label",
+    x = c(-90, 90, -90, 90), y = c(45, 45, -45, -45),
+    label = c("NW\n(7 - - -)", "NE\n(1 - - -)", "SW\n(5 - - -)", "SE\n(3 - - -)"),
+    hjust = 0.5,
+    vjust = 0.5,
+    size = 7,
+    fill = "white",
+    color = RColorBrewer::brewer.pal(4, "Set1"),
+    label.padding = unit(0.6, "lines"),
+    label.r = unit(0, "lines")
+  ) +
+  coord_sf(expand = FALSE) +
+  labs(x = NULL, y = NULL) +
+  theme_light()
+```
+
+### Nested Codes
+
+By appending three digit codes, separated by a colon (":"), nested cells
+can be defined.
+
+* First digit of the cycle (Intermediate Quadrant):
+  Divides the current square into four smaller sub-squares (1, 2, 3, or 4)
+  based on whether the next latitude and longitude digits are low (0–4)
+  or high (5–9):
+	* 1 = Low latitude, Low longitude
+	* 2 = Low latitude, High longitude
+	* 3 = High latitude, Low longitude
+	* 4 = High latitude, High longitude
+* Second digit of the cycle: The next digit of the latitude.
+* Third digit of the cycle: The next digit of the longitude.
+
+Example: To narrow `"1316"` down to a 1&deg; × 1&deg; square starting
+at 32&deg; N, 165&deg; E, you add a cycle: `"1316:225"` (quadrant 2 because
+latitude 2 is low and longitude 5 is high). Adding another cycle like
+`"1316:225:469"` zooms in to a 0.1&deg; × 0.1&deg; square at 32.6&deg; N,
+165.9&deg; E.
+
+By adding only the first digit of a cycle, you divide the parent cell in half.
+For example, `"1316:2"` would represent 30&deg; N, 165&deg; E.
+
+### Advantages
+
+Using C-squares codes allows you to process data without needing GIS software.
+Data-sets can be queried based on simple text strings instead of computationally
+heavy geometric calculations.
+
+Compared to other abstract encoding systems it is human-readable. Coordinates
+and grid cell sizes can easily be derived from the code.
+
+Furthermore, you can easily zoom out to group data into larger squares just by
+trimming characters off the end of the code.
+
+## Csquares Objects
+
+The csquares package has defined a `csquares` class. Objects that are of this
+class contain a `character` vector or is a `character` vector itself,
+where the characters represent valid
+[csquares](https://en.wikipedia.org/wiki/C-squares) codes.
+The advantage of having a distinct class for these objects is that you
+automatically inherit all methods that are available for parent classes.
+The `csquares` object can essentially inherit from the following classes
+(arranged from simplest to most complex):
+
+  * `character` vectors;
+  * `data.frame`;
+  * spatial classes:
+    * sf (`sf::st_sf()`);
+    * stars (`stars::st_as_stars()`).
+
+It is important to realise that `csquare` objects can have varying parents,
+which is visualised in the diagram below. What you can do with `csquares`
+objects in part depends on its parent. Let's start with showing how `csquares`
+objects are created and how they will inherit properties from the different
+parents listed above.
+
+```{r csquares-schematic, echo=FALSE, warning=FALSE, result='asis'}
+htmltools::includeHTML(system.file("diagram.html", package = "csquares"))
+```
+
+### Constructors
+
+#### Using characters
+
+The simplest way of creating a `csquares` object, is by coercing other objects with `as_csquares()`.
+The example below shows how to create a `csquares` object from a vector of `characters`:
+
+```{r create-csquares}
+csquares_char <- as_csquares(c("1000", "3000", "5000", "7000"))
+```
+
+The resulting object will also inherit the `character` class.
+
+#### Using data.frames
+
+Perhaps a more useful format is a `data.frame`, as you can add data associated with the spatial squares.
+You can cast the previous object to a `data.frame` and it will automatically inherit the `csquares` class:
+
+```{r csquares-data.frame}
+csquares_df <- as.data.frame(csquares_char)
+
+class(csquares_df)
+```
+
+This means that you can apply all operations that you could apply to a normal `data.frame`. This includes
+[tidyverse](https://tidyverse.org/) operations as explained in more detail in the
+[Tidy Operators](#tidy-ops) section. For example, you can add columns with data:
+
+```{r csquares-obj-mut, message=FALSE}
+library(dplyr)
+
+csquares_df <-
+  csquares_df |>
+  mutate(dummy = 1:4)
+```
+
+You can also cast a plain `data.frame` to a csquares object. In that case, your `data.frame` should already
+contain a column with csquares codes. All you have to do is specify which column this is:
+
+```{r plain-df}
+orca_csq <- as_csquares(orca, csquares = "csquares")
+```
+
+#### Using Simple Features (sf)
+
+Remember that csquares encode geographic rectangles, so it makes sense to include this spatial information
+in the `data.frame`. This is achieved by coercing a `csquares` `data.frame` to a simple features (`sf`) object.
+It too will automatically inherit the `csquares` class:
+
+```{r csquares-sf, message=FALSE}
+library(sf)
+csquares_sf <- st_as_sf(csquares_df)
+```
+
+The object `csquares_sf` now has a column holding the csquares codes and a column containing the corresponding geometric
+features. Both should represent the same spatial object. But be careful! Not all methods are aware of this, so
+modifying the geometric column might break this association.
+
+#### Using Spatiotemporal Arrays (stars)
+
+`csquares` objects inheriting from the `stars` are a little trickier. This is because there are more constraints: You
+cannot include just any csquares at any location with varying resolutions. At the moment `csquares` only support
+regular linear grids where each grid cell size is the same as that of the associated csquares. To create a `csquares` `stars`
+object, you have to provide a bounding box and a resolution in degrees:
+
+```{r csquares-stars, message=FALSE}
+library(stars)
+
+csquares_stars <- new_csquares(csquares_sf, resolution = 10L)
+```
+
+Even though we use the `csquares_sf` object to create the grid, it doesn't include any of the columns from the `sf` object
+in the resulting `stars` object. That is because only the bounding box of `csquares_sf` is used to create `csquares_stars`.
+You can add information to the grid by matching the csquares codes:
+
+```{r csquares-stars-fill}
+## create an empty column:
+csquares_stars[["dummy"]] <- NA
+csquares_stars[["dummy"]] <-
+  csquares_df[["dummy"]] [
+    match(csquares_stars[["csquares"]], csquares_df[["csquares"]])
+  ]
+```
+
+Or simply use `left_join()`:
+
+```{r csquares-stars-join}
+csquares_stars <-
+  left_join(csquares_stars,
+            data.frame(csquares = "1000", foo = "bar"),
+            by = "csquares")
+```
+
+### Validation
+
+When creating a csquares object with `as_csquares`, it is not allowed to pass illegal codes,
+or codes with wildcards (see `vignette("wildcards")`). It will throw an error. You could try to
+work around this and
+create a fake `csquares` object by assigning the class manually to an illegal code. However,
+if you test its validity
+you will see that it is not going to fly:
+
+```{r validate}
+## Let's create a fake csquares object with a code that is merely impossible:
+fake_csquares <- "1099"
+class(fake_csquares) <- "csquares"
+
+## Of course this isn't valid
+validate_csquares(fake_csquares)
+
+## This one is:
+validate_csquares(csquares_char)
+```
+
+Note that when inheriting from the `character` class, you can
+`?substr` the code. But you have to be careful, a substring is not automatically
+a valid C-squares code.
+
+```{r validate-substr}
+as_csquares("1500:225:372") |>
+  substr(0, 11) |>
+  validate_csquares()
+
+as_csquares("1500:225:372") |>
+  substr(0, 10) |>
+  validate_csquares()
+```
+
+## Tidyverse Operators{#tidy-ops}
+
+`csquares` objects can inherit properties from different parents as
+illustrated in the section [Constructors](#constructors). When a `csquares` object
+inherits from the class `data.frame()`, you can apply many
+[tidyverse](https://tidyverse.org/) operations while preserving the
+`csquares` properties of the object. When you create a `csquares` object
+from a `character()`, you cannot use tidyverse operations as it doesn't
+inherit the `data.frame()` class. You can check which ancestors your object
+has by calling `class()` as shown in the example below.
+
+```{r no-tidy, warning=FALSE, message=FALSE}
+## Required libraries
+library(csquares)
+library(dplyr)
+library(sf)
+library(ggplot2)
+
+## create a simple csquares object:
+char_csq <- as_csquares(c("1000", "3000"))
+
+## This simple objects has "character" as parent class.
+## So tidyverse is out of the question here.
+class(char_csq)
+```
+
+So let's start by creating a `csquares` object that does inherit from the `data.frame()` class. It will be used in
+examples shown in this vignette.
+
+```{r yes-tidy}
+## create a csquares object with geometries:
+orca_csq  <- orca |> as_csquares(csquares = "csquares")
+
+## It inherits the class data.frame.
+class(orca_csq)
+```
+
+All tidyverse (and base) methods implemented in the Csquares package end with
+the suffix `.csquares`. You should never call these functions directly as this
+will likely produce errors. Instead, load the packages that implement
+the generic method (e.g., `dplyr` for `mutate()` and `summarise()`; `tidyr`
+for `pivot_wider()`; `sf` for `st_as_sf()` etc.). Then call the method without
+the `.csquares` suffix as shown in the examples below. As you call the method
+on `csquares` objects, the correct implementation of the generic method will
+be dispatched automatically.
+
+The example below shows how you can mutate a column in a `csquares` object,
+then group by a specific column and summarise it. The csquares properties
+are grouped automatically. If the `csquares` object inherits spatial features,
+the geometries are recalculated after summarising.
+
+```{r mutate, warning=FALSE}
+orca_sum <-
+  orca_csq |>
+## Add geometries to the object
+  st_as_sf() |>
+  ## use `mutate` to create a column that contains the csquares' quadrant
+  mutate(quadrant = recode_values(
+           substr(csquares |> as.character(), 1L, 1L),
+           "1" ~ "NE", "3" ~ "SE", "5" ~ "SW", "7" ~ "NW")) |>
+  ## grouping by the column with logical values and summarising
+  ## will reduce the number of rows to 4 (one for each quadrant)
+  group_by(quadrant) |>
+  summarise(realms = sum(orcinus_orca), .groups = "keep")
+
+load(system.file("world.rdata", package = "csquares"))
+
+## Note that csquares are automatically concatted and
+## geometries recalculated
+ggplot(orca_sum) +
+  geom_sf(aes(fill = realms)) +
+  geom_sf_text(aes(label = quadrant)) +
+  geom_sf(data = world, color = "#00000044") +
+  coord_sf() +
+  labs(title = "Realm count per quadrant", x = NULL, y = NULL)
+```
+
+Printing the summarised object shows that there are only two rows left. One
+for each value in the grouped column.
+
+```{r show_sum}
+orca_sum
+```
+
+### Join
+
+Joining `csquares` objects is pretty straightforward and is only allowed on
+objects that inherit from the `data.frame` class. An exception are `csquares`
+objects that inherit from the `stars` class (`stars::st_as_stars()`). On
+those objects you are allowed to perform left joins, all other joins are
+impossible. See also `?join`.
+
+Below you see how you can simply join a `data.frame` to a `csquares` object
+by the csquares code.
+
+```{r join}
+df <- data.frame(foo = "bar", csquares = "3603:3")
+
+left_join(orca_csq, df, by = "csquares") |> print(max = 30)
+right_join(orca_csq, df, by = "csquares")
+```
+
+You are also allowed to join a `csquares` object to another `csquares` by
+another column that does not represent the csquares codes:
+
+```{r join_extra}
+csq <- data.frame(orcinus_orca = FALSE, csquares = "3603:3") |>
+  as_csquares(csquares = "csquares")
+
+left_join(orca_csq, csq, by = "orcinus_orca") |> print(max = 30)
+```
+
+Note that the resulting `csquares` object has two columns with csquares codes.
+Only the column from the left-hand table in the join is used for further
+operations. However, you should wonder if this join is meaningful when
+mismatching csquares codes are the result.
+
+### Further reading
+
+For some additional `csquares` specific examples check out `?tidyverse` and
+`?join`. For extensive documentation on tidy operations, consult the
+[tidyverse website](https://tidyverse.org/).
