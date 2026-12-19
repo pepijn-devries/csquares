@@ -1,6 +1,6 @@
 # Changelog
 
-## csquares v0.1.1.0007
+## csquares v0.1.1.0008
 
 - Merged `"csquares-objects"` and `"tidy"` vignettes into a single
   vignette, which is used as ‘Get started’ `pkgdown` page. As suggested
