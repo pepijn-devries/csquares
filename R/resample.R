@@ -104,8 +104,39 @@ resample_csquares <- function(
     csq <- dplyr::tibble(csq = x)
   }
 
-  csq <-
-    csq |>
+  csq <- .resample_csquares_df(csq, method, resolution, magnitude, res_mis)
+  x <- .reclaim_class(x, csq, is_df, is_sf, is_stars, .by, ...)
+
+  x
+}
+
+.resize_csquares_string <- function(csq, len, target_len) {
+  ifelse(
+    len < target_len,
+    {
+      suffix <-
+        mapply(
+          \(x, y) {
+            seq(from = pmin(y, x + 1L), to = y, by = 1L) %in%
+              seq(from = 5L, to = y, by = 4L)
+          },
+          x = len,
+          y = target_len,
+          SIMPLIFY = FALSE
+        ) |>
+        lapply(\(x) {
+          c("*", ":")[as.numeric(x) + 1L] |>
+            stringr::str_flatten(collapse = "")
+        }) |>
+        unlist()
+      paste0(csq, suffix)
+    },
+    substr(csq, 1L, target_len)
+  )
+}
+
+.resample_csquares_df <- function(csq, method, resolution, magnitude, res_mis) {
+  csq |>
     dplyr::mutate(
       id = dplyr::row_number(),
       csq = strsplit(.data$csq, "|", fixed = TRUE)
@@ -113,53 +144,14 @@ resample_csquares <- function(
     tidyr::unnest("csq") |>
     dplyr::mutate(
       len = nchar(.data$csq),
-      target_len = {
-        switch(
-          method,
-          min = min(.data$len),
-          max = max(.data$len),
-          target = {
-            if (res_mis) {
-              rlang::abort(c(
-                x = paste(
-                  "`resolution` not specified while method,",
-                  "\"target\" requires it"
-                ),
-                i = "specify `resolution` and try again"
-              ))
-            }
-            resolution <- .check_resolution(resolution)
-            6L +
-              attr(resolution, "l10") * 4L +
-              (1L - attr(resolution, "l5")) * 2L
-          },
-          up = .data$len + 2L * magnitude,
-          down = .data$len - 2L * magnitude
-        )
-      },
-      target_len = pmax(.data$target_len, 4L),
-      csq = ifelse(
-        .data$len < .data$target_len,
-        {
-          suffix <-
-            mapply(
-              \(x, y) {
-                seq(from = pmin(y, x + 1), to = y, by = 1L) %in%
-                  seq(from = 5L, to = y, by = 4L)
-              },
-              x = .data$len,
-              y = .data$target_len,
-              SIMPLIFY = FALSE
-            ) |>
-            lapply(\(x) {
-              c("*", ":")[as.numeric(x) + 1] |>
-                stringr::str_flatten(collapse = "")
-            }) |>
-            unlist()
-          paste0(.data$csq, suffix)
-        },
-        substr(.data$csq, 1L, .data$target_len)
-      )
+      target_len = .get_target_len(
+        .data$len,
+        method = method,
+        resolution = resolution,
+        magnitude = magnitude,
+        res_mis = res_mis
+      ),
+      csq = .resize_csquares_string(.data$csq, .data$len, .data$target_len)
     ) |>
     expand_wildcards(csquares = "csq") |>
     dplyr::group_by(.data$id) |>
@@ -170,7 +162,35 @@ resample_csquares <- function(
       )
     ) |>
     dplyr::pull("csq")
+}
 
+.get_target_len <- function(len, method, resolution, magnitude, res_mis) {
+  target_len <- switch(
+    method,
+    min = min(len),
+    max = max(len),
+    target = {
+      if (res_mis) {
+        rlang::abort(c(
+          x = paste(
+            "`resolution` not specified while method,",
+            "\"target\" requires it"
+          ),
+          i = "specify `resolution` and try again"
+        ))
+      }
+      resolution <- .check_resolution(resolution)
+      6L +
+        attr(resolution, "l10") * 4L +
+        (1L - attr(resolution, "l5")) * 2L
+    },
+    up = len + 2L * magnitude,
+    down = len - 2L * magnitude
+  )
+  pmax(target_len, 4L)
+}
+
+.reclaim_class <- function(x, csq, is_df, is_sf, is_stars, .by, ...) {
   if (is_df || is_stars) {
     x[[.by]] <- csq
     class(x) <- union("csquares", class(x))
@@ -199,7 +219,6 @@ resample_csquares <- function(
         strsplit(unclass(x$csquares[[1]]), "|", fixed = TRUE)
       )
     )
-
     grd <- new_csquares(
       sf::st_as_sf(
         as_csquares(x, csquares = .by, validate = FALSE)
