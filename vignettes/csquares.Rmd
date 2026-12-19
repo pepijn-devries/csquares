@@ -42,8 +42,10 @@ library(dplyr)
 library(sf)
 
 wmo <-
-  new_csquares(c(xmin = -180, xmax = 180, ymin = -90, ymax = 90) |>
-                 st_bbox(crs = 4326), 10) |>
+  new_csquares(
+    st_bbox(c(xmin = -180, xmax = 180, ymin = -90, ymax = 90), crs = 4326),
+    10
+  ) |>
   st_as_sf() |>
   mutate(code = as.character(csquares))
 
