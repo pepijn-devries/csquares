@@ -60,7 +60,7 @@ ggplot(data = wmo |> st_as_sf() |> mutate(code = as.character(csquares))) +
     vjust = 0.5,
     size = 7,
     fill = "white",
-    color = RColorBrewer::brewer.pal(4, "Set1"),
+    color = c("#E41A1C", "#377EB8", "#4DAF4A", "#984EA3"),
     label.padding = unit(0.6, "lines"),
     label.r = unit(0, "lines")
   ) +
