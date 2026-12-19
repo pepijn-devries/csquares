@@ -2,7 +2,7 @@
 % Please edit documentation in R/as_stars.R
 \name{st_as_stars.csquares}
 \alias{st_as_stars.csquares}
-\title{Coerce csqaures object into a stars object}
+\title{Coerce csquares object into a stars object}
 \usage{
 st_as_stars.csquares(x, ...)
 }

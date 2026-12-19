@@ -112,7 +112,7 @@ Tidyverse methods for \code{csquares} objects that inherit from \code{data.frame
 \code{tibble}, \code{sf}, or in some cases \code{stars}. Load the tidyverse package
 containing the generic implementation (\code{dplyr} or \code{tidyr}), and call the
 function without the \code{.csquares} suffix. See examples and
-\code{vignette("tidy")} for more details. The methods implemented here ensure
+\code{vignette("csquares")} for more details. The methods implemented here ensure
 that the \code{csquare} class is preserved.
 }
 \details{

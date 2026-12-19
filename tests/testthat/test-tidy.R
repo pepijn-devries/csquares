@@ -38,7 +38,7 @@ test_that("`select` returns correct number of columns", {
   )
 })
 
-test_that("`as_tibble` on csqaures character returns correct number of rows", {
+test_that("`as_tibble` on csquares character returns correct number of rows", {
   dat <- orca_csq$csquares |> as_tibble()
   expect_identical(
     {

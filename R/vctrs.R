@@ -24,7 +24,7 @@ vec_restore.csquares <- function(x, to, ...) {
 #' @export vec_cast.csquares
 #' @family vctrs-methods
 #' @returns `vec_cast` returns a vector of the same length as `x`;
-#' `vec_ptype`, and `vec_ptype2` return unfinalised prototype.
+#' `vec_ptype`, and `vec_ptype2` return non-finalised prototype.
 #' @examples
 #' orca_csq <- as_csquares(orca, csquares = "csquares")$csquares[1L:10L]
 #' vctrs::vec_cast(orca_csq, NULL)

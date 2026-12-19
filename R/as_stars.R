@@ -1,4 +1,4 @@
-#' Coerce csqaures object into a stars object
+#' Coerce csquares object into a stars object
 #'
 #' Take a `csquares` object created with [new_csquares] or [as_csquares] and
 #' coerce it to a spatiotemporal array ([stars][stars::st_as_stars]).
