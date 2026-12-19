@@ -105,7 +105,7 @@ resample_csquares <- function(
   }
 
   csq <- .resample_csquares_df(csq, method, resolution, magnitude, res_mis)
-  x <- .reclaim_class(x, csq, is_df, is_sf, is_stars, .by, ...)
+  x <- .reclaim_class(x, csq, is_df, is_sf, is_stars, .by, col_names, ...)
 
   x
 }
@@ -190,53 +190,54 @@ resample_csquares <- function(
   pmax(target_len, 4L)
 }
 
-.reclaim_class <- function(x, csq, is_df, is_sf, is_stars, .by, ...) {
-  if (is_df || is_stars) {
-    x[[.by]] <- csq
-    class(x) <- union("csquares", class(x))
-  } else {
-    x <- csq
-  }
-  if (is_sf) {
-    x <- sf::st_as_sf(x)
-  }
-  if (is_stars) {
-    class(x) <- setdiff(class(x), "csquares")
-    if (anyDuplicated(x[[.by]]) > 0) {
-      x <-
-        x |>
-        dplyr::summarise(..., .by = dplyr::all_of(.by))
+.reclaim_class <-
+  function(x, csq, is_df, is_sf, is_stars, .by, col_names = NULL, ...) {
+    if (is_df || is_stars) {
+      x[[.by]] <- csq
+      class(x) <- union("csquares", class(x))
     } else {
-      x <-
-        x |>
-        dplyr::select(col_names) |>
-        dplyr::mutate(!!.by := as.character(.data[[.by]])) |>
-        tidyr::separate_longer_delim(cols = .by, delim = "|") |>
-        as_csquares(csquares = .by, validate = FALSE)
+      x <- csq
     }
-    resolution <- .nchar_to_csq_res(
-      unlist(
-        strsplit(unclass(x$csquares[[1]]), "|", fixed = TRUE)
+    if (is_sf) {
+      x <- sf::st_as_sf(x)
+    }
+    if (is_stars) {
+      class(x) <- setdiff(class(x), "csquares")
+      if (anyDuplicated(x[[.by]]) > 0) {
+        x <-
+          x |>
+          dplyr::summarise(..., .by = dplyr::all_of(.by))
+      } else {
+        x <-
+          x |>
+          dplyr::select(col_names) |>
+          dplyr::mutate(!!.by := as.character(.data[[.by]])) |>
+          tidyr::separate_longer_delim(cols = .by, delim = "|") |>
+          as_csquares(csquares = .by, validate = FALSE)
+      }
+      resolution <- .nchar_to_csq_res(
+        unlist(
+          strsplit(unclass(x$csquares[[1]]), "|", fixed = TRUE)
+        )
       )
-    )
-    grd <- new_csquares(
-      sf::st_as_sf(
-        as_csquares(x, csquares = .by, validate = FALSE)
-      ),
-      resolution = resolution
-    ) |>
-      dplyr::rename(!!.by := "csquares")
-    ret <- x |> sf::st_drop_geometry()
-    class(ret) <- setdiff(class(ret), "csquares")
-    ret <- grd |>
-      .to_df() |>
-      dplyr::mutate(!!.by := as_csquares(.data[[.by]])) |>
-      dplyr::left_join(ret, by = .by)
-    x <- stars::st_as_stars(
-      .set_dim(ret, dim(grd)),
-      dimensions = stars::st_dimensions(grd)
-    )
-    x <- .s3_finalise(x, .by)
+      grd <- new_csquares(
+        sf::st_as_sf(
+          as_csquares(x, csquares = .by, validate = FALSE)
+        ),
+        resolution = resolution
+      ) |>
+        dplyr::rename(!!.by := "csquares")
+      ret <- x |> sf::st_drop_geometry()
+      class(ret) <- setdiff(class(ret), "csquares")
+      ret <- grd |>
+        .to_df() |>
+        dplyr::mutate(!!.by := as_csquares(.data[[.by]])) |>
+        dplyr::left_join(ret, by = .by)
+      x <- stars::st_as_stars(
+        .set_dim(ret, dim(grd)),
+        dimensions = stars::st_dimensions(grd)
+      )
+      x <- .s3_finalise(x, .by)
+    }
+    x
   }
-  x
-}
