@@ -41,43 +41,48 @@ st_as_sf.csquares <- function(x, ..., use_geometry = TRUE) {
       result[[.by]] <- as_csquares(result[[.by]], validate = FALSE)
     }
   } else {
-    if (is_spatial) {
-      if (inherits(x, "sf")) {
-        rlang::warn("Replacing existing geometry!")
-        result <- sf::st_drop_geometry(x)
-      }
-      result <- dplyr::as_tibble(x)
-    } else if (inherits(x, c("character", "vctrs_vctr"))) {
-      .by <- "csquares"
-      result <- dplyr::tibble(
-        csquares = vctrs::new_vctr(x, class = c("csquares", "character"))
-      )
-    } else {
-      result <- x
-    }
-    if (!inherits(x, c("character", "vctrs_vctr"))) {
-      .by <- attributes(x)$csquares_col
-      if (is.null(.by)) {
-        .by <- list(...)$csquares_col
-      }
-      if (is.null(.by)) {
-        rlang::warn(
-          "csquare column is not specified, assuming it is called 'csquares'"
-        )
-        attributes(x)$csquares_col <- .by <- "csquares"
-      }
-    }
-    class(result) <- setdiff(class(result), "csquares")
-    result <-
-      result |>
-      dplyr::mutate(
-        geom = st_as_sfc.csquares(.data[[.by]], ...)
-      ) |>
-      sf::st_as_sf(crs = 4326)
-    class(result) <- union("csquares", class(result))
-    attributes(result)$csquares_col <- .by
+    result <- .csquares_to_sf_from_codes(x, is_spatial = is_spatial, ...)
   }
   return(result)
+}
+
+.csquares_to_sf_from_codes <- function(x, is_spatial, ...) {
+  if (is_spatial) {
+    if (inherits(x, "sf")) {
+      rlang::warn("Replacing existing geometry!")
+      result <- sf::st_drop_geometry(x)
+    }
+    result <- dplyr::as_tibble(x)
+  } else if (inherits(x, c("character", "vctrs_vctr"))) {
+    .by <- "csquares"
+    result <- dplyr::tibble(
+      csquares = vctrs::new_vctr(x, class = c("csquares", "character"))
+    )
+  } else {
+    result <- x
+  }
+  if (!inherits(x, c("character", "vctrs_vctr"))) {
+    .by <- attributes(x)$csquares_col
+    if (is.null(.by)) {
+      .by <- list(...)$csquares_col
+    }
+    if (is.null(.by)) {
+      rlang::warn(
+        "csquare column is not specified, assuming it is called 'csquares'"
+      )
+      attributes(x)$csquares_col <- .by <- "csquares"
+    }
+  }
+  class(result) <- setdiff(class(result), "csquares")
+  result <-
+    result |>
+    dplyr::mutate(
+      geom = st_as_sfc.csquares(.data[[.by]], ...)
+    ) |>
+    sf::st_as_sf(crs = 4326)
+  class(result) <- union("csquares", class(result))
+  attributes(result)$csquares_col <- .by
+  result
 }
 
 #' @name st_as_sfc
