@@ -56,7 +56,7 @@ used.}
 }
 \value{
 \code{vec_cast} returns a vector of the same length as \code{x};
-\code{vec_ptype}, and \code{vec_ptype2} return unfinalised prototype.
+\code{vec_ptype}, and \code{vec_ptype2} return non-finalised prototype.
 }
 \description{
 Implementations to support csquare vctrs operations. There is no need to

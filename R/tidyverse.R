@@ -4,7 +4,7 @@
 #' `tibble`, `sf`, or in some cases `stars`. Load the tidyverse package
 #' containing the generic implementation (`dplyr` or `tidyr`), and call the
 #' function without the `.csquares` suffix. See examples and
-#' `vignette("tidy")` for more details. The methods implemented here ensure
+#' `vignette("csquares")` for more details. The methods implemented here ensure
 #' that the `csquare` class is preserved.
 #'
 #' Note that the implementation of `summarise.csquares` has changed since
