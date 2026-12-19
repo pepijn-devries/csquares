@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">csquares</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.1.0005</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.1.0006</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -15,13 +15,12 @@
     </button>
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
-      <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+      <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/csquares.html">Get started</a></li>
+<li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/boundary-cases.html">On the Edge</a></li>
-    <li><a class="dropdown-item" href="../articles/csquares-objects.html">Csquares Objects</a></li>
     <li><a class="dropdown-item" href="../articles/ices.html">ICES Rectangles</a></li>
-    <li><a class="dropdown-item" href="../articles/tidy.html">Tidy csquares</a></li>
     <li><a class="dropdown-item" href="../articles/Wildcards.html">Wildcards</a></li>
   </ul></li>
 <li class="active nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -40,8 +39,10 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="0.1.1.0005" id="csquares-v0110005">csquares v0.1.1.0005<a class="anchor" aria-label="anchor" href="#csquares-v0110005"></a></h2>
-<ul><li>Added simplified world map for demonstration purposes in <a href="https://github.com/pepijn-devries/csquares/commit/e17fa65c711a90de0409239be2dcb8675da1e4cd" class="external-link">commit e17fa65</a>
+<h2 class="pkg-version" data-toc-text="0.1.1.0006" id="csquares-v0110006">csquares v0.1.1.0006<a class="anchor" aria-label="anchor" href="#csquares-v0110006"></a></h2>
+<ul><li>Merged <code>"csquares-objects"</code> and <code>"tidy"</code> vignettes into a single vignette, which is used as ‘Get started’ <code>pkgdown</code> page. As suggested by <a href="https://github.com/ropensci/software-review/issues/830#issuecomment-7779429720" class="external-link">robitalec</a>
+</li>
+<li>Added simplified world map for demonstration purposes in <a href="https://github.com/pepijn-devries/csquares/commit/e17fa65c711a90de0409239be2dcb8675da1e4cd" class="external-link">commit e17fa65</a>
 </li>
 <li>Formatted code with <a href="https://posit-dev.github.io/air/" class="external-link">Air</a> in <a href="https://github.com/pepijn-devries/csquares/commit/a2ab9444e843010a8e3cba68be3009157f98462f" class="external-link">commit a2ab944</a>
 </li>
@@ -79,8 +80,8 @@
 <ul><li>Added functions to convert ICES rectangles</li>
 <li>Added tidyverse join operations</li>
 <li>Added vignettes:
-<ul><li><code><a href="../articles/tidy.html">vignette("tidy")</a></code></li>
-<li><code><a href="../articles/csquares-objects.html">vignette("csquares-objects")</a></code></li>
+<ul><li><code>vignette("tidy")</code></li>
+<li><code>vignette("csquares-objects")</code></li>
 <li><code><a href="../articles/ices.html">vignette("ices")</a></code></li>
 </ul></li>
 <li>Methods that (potentially) rename columns should update the value for the <code>csquares_col</code> attribute. This is now fixed for: <code>names.csquares()</code> and <code><a href="../reference/csquares-methods.html">cbind.csquares()</a></code>

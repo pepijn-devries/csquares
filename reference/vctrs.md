@@ -78,7 +78,7 @@ vec_ptype2.csquares(x, y, ..., x_arg = "x", y_arg = "y")
 ## Value
 
 `vec_cast` returns a vector of the same length as `x`; `vec_ptype`, and
-`vec_ptype2` return unfinalised prototype.
+`vec_ptype2` return non-finalised prototype.
 
 ## Examples
 

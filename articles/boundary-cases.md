@@ -41,7 +41,7 @@ plot(csq_agg["count"], axes = TRUE)
 
 ![](boundary-cases_files/figure-html/summarise-1.png)
 
-You will see an artifact near the Equator and at the Prime Meridian.
+You will see an artefact near the Equator and at the Prime Meridian.
 Even though the points are distributed homogeneously over space, lower
 number of points are counted near these lines. Why is this?
 
@@ -50,7 +50,7 @@ CSquares codes to geo-referenced points: it follows a strict
 “lower-limit inclusive” convention.
 
 Any grid encoding system would suffer from some form of boundary
-assumptions and artifacts. This often occurs at the edges of the area
+assumptions and artefacts. This often occurs at the edges of the area
 covered by the system. But in case of the CSquares, this occurs near the
 Prime Meridian and Equator.
 

@@ -1,4 +1,4 @@
-# Coerce csqaures object into a stars object
+# Coerce csquares object into a stars object
 
 Take a `csquares` object created with
 [new_csquares](https://pepijn-devries.github.io/csquares/reference/new_csquares.md)

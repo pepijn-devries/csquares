@@ -4,7 +4,7 @@ Tidyverse methods for `csquares` objects that inherit from `data.frame`,
 `tibble`, `sf`, or in some cases `stars`. Load the tidyverse package
 containing the generic implementation (`dplyr` or `tidyr`), and call the
 function without the `.csquares` suffix. See examples and
-[`vignette("tidy")`](https://pepijn-devries.github.io/csquares/articles/tidy.md)
+[`vignette("csquares")`](https://pepijn-devries.github.io/csquares/articles/csquares.md)
 for more details. The methods implemented here ensure that the `csquare`
 class is preserved.
 

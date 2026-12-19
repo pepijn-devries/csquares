@@ -9,7 +9,7 @@ Functions for creating and maintaining `csquares` class objects
 - [`new_csquares()`](https://pepijn-devries.github.io/csquares/reference/new_csquares.md)
   : Create a c-squares raster from a bounding box
 - [`st_as_stars.csquares()`](https://pepijn-devries.github.io/csquares/reference/st_as_stars.csquares.md)
-  : Coerce csqaures object into a stars object
+  : Coerce csquares object into a stars object
 - [`validate_csquares()`](https://pepijn-devries.github.io/csquares/reference/validate_csquares.md)
   : Test if a csquares object is valid
 

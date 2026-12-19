@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">csquares</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.1.0005</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.1.0006</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -33,14 +33,13 @@
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
+<li class="nav-item"><a class="nav-link" href="../articles/csquares.html">Get started</a></li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="../articles/boundary-cases.html">On the Edge</a></li>
-    <li><a class="dropdown-item" href="../articles/csquares-objects.html">Csquares Objects</a></li>
     <li><a class="dropdown-item" href="../articles/ices.html">ICES Rectangles</a></li>
-    <li><a class="dropdown-item" href="../articles/tidy.html">Tidy csquares</a></li>
     <li><a class="dropdown-item" href="../articles/Wildcards.html">Wildcards</a></li>
   </ul>
 </li>
@@ -100,14 +99,14 @@ something interesting.</p>
 <code class="sourceCode R"><span><span class="va">csq_agg</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise</a></span><span class="op">(</span><span class="va">csq</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">csquares</span><span class="op">)</span>, count <span class="op">=</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/context.html" class="external-link">n</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">csq_agg</span><span class="op">[</span><span class="st">"count"</span><span class="op">]</span>, axes <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <p><img src="boundary-cases_files/figure-html/summarise-1.png" class="r-plt" alt="" width="300"></p>
-<p>You will see an artifact near the Equator and at the Prime Meridian.
+<p>You will see an artefact near the Equator and at the Prime Meridian.
 Even though the points are distributed homogeneously over space, lower
 number of points are counted near these lines. Why is this?</p>
 <p>This is because of how Rees (2015) defined boundary cases for
 assigning CSquares codes to geo-referenced points: it follows a strict
 “lower-limit inclusive” convention.</p>
 <p>Any grid encoding system would suffer from some form of boundary
-assumptions and artifacts. This often occurs at the edges of the area
+assumptions and artefacts. This often occurs at the edges of the area
 covered by the system. But in case of the CSquares, this occurs near the
 Prime Meridian and Equator.</p>
 <div class="section level2">
