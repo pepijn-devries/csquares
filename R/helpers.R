@@ -62,41 +62,55 @@
       unlist()) &
     !(num_char %in% colons)
 
-  ## first number after colon is 1, 2, 3, or 4
+  check &
+    .check_csquare_chars(x, num_char_max, colons, deg5, allow_wildcards) &
+    .check_deg5_encoding(x, deg5)
+}
+
+.check_deg5_encoding <- function(x, deg5) {
+  dplyr::tibble(
+    x = lapply(x, \(x) {
+      cbind(
+        stringr::str_sub(x, start = deg5 + 1, end = deg5 + 2),
+        stringr::str_sub(x, start = deg5, end = deg5)
+      )
+    })
+  ) |>
+    dplyr::mutate(id = dplyr::row_number()) |>
+    tidyr::unnest("x") |>
+    dplyr::mutate(
+      checkvalue = .data$x[, 1],
+      x = .data$x[, 2],
+      checkvalue = as.numeric(.data$checkvalue) |> suppressWarnings(),
+      checkvalue = .digit_check(
+        cbind(floor(.data$checkvalue / 10), .data$checkvalue %% 10)
+      ),
+      check = (is.na(.data$checkvalue) | .data$checkvalue == .data$x)
+    ) |>
+    dplyr::group_by(.data$id) |>
+    dplyr::summarise(check = all(.data$check)) |>
+    dplyr::pull("check")
+}
+
+.check_csquare_chars <- function(
+  x,
+  num_char_max,
+  colons,
+  deg5,
+  allow_wildcards
+) {
   if (allow_wildcards) {
     wc <- "*"
   } else {
     wc <- NULL
   }
-  checkstring <- c(as.character(1:4), wc, "")
-  check <- check &
-    lapply(x, \(x) all(stringr::str_sub(x, deg5, deg5) %in% checkstring)) |>
-      unlist()
 
-  ## the number after the colon should encode the following digits
-  check <- check &
-    dplyr::tibble(
-      x = lapply(x, \(x) {
-        cbind(
-          stringr::str_sub(x, start = deg5 + 1, end = deg5 + 2),
-          stringr::str_sub(x, start = deg5, end = deg5)
-        )
-      })
-    ) |>
-      dplyr::mutate(id = dplyr::row_number()) |>
-      tidyr::unnest("x") |>
-      dplyr::mutate(
-        checkvalue = .data$x[, 1],
-        x = .data$x[, 2],
-        checkvalue = as.numeric(.data$checkvalue) |> suppressWarnings(),
-        checkvalue = .digit_check(
-          cbind(floor(.data$checkvalue / 10), .data$checkvalue %% 10)
-        ),
-        check = (is.na(.data$checkvalue) | .data$checkvalue == .data$x)
-      ) |>
-      dplyr::group_by(.data$id) |>
-      dplyr::summarise(check = all(.data$check)) |>
-      dplyr::pull("check")
+  ## first number after colon is 1, 2, 3, or 4
+  checkstring <- c(as.character(1:4), wc, "")
+  check <- lapply(x, \(x) {
+    all(stringr::str_sub(x, deg5, deg5) %in% checkstring)
+  }) |>
+    unlist()
 
   ## very first number should match a quadrant number
   checkstring <- c(as.character((1:4) * 2 - 1), wc, "")
@@ -108,11 +122,9 @@
   checkstring <- c(as.character(0:9), wc, "")
   nums <- seq_len(num_char_max)
   nums <- nums[!nums %in% c(colons, deg5, 1)]
-  check <- check &
+  check &
     lapply(x, \(x) all(stringr::str_sub(x, nums, nums) %in% checkstring)) |>
       unlist()
-
-  check
 }
 
 .to_df <- function(x) {
