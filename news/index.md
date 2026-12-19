@@ -1,7 +1,10 @@
 # Changelog
 
-## csquares v0.1.1.0008
+## csquares v0.1.1.0009
 
+- Added [pkgcheck](https://docs.ropensci.org/pkgcheck/) workflow in
+  [commit
+  630509a](https://github.com/pepijn-devries/csquares/pull/54/changes/630509aa288a0fa124598e29375859dbb770d332)
 - Merged `"csquares-objects"` and `"tidy"` vignettes into a single
   vignette, which is used as ‘Get started’ `pkgdown` page. As suggested
   by
