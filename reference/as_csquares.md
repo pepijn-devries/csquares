@@ -53,7 +53,7 @@ as_csquares(x, resolution = 1, csquares, ...)
 
   If `x` is not a vector of `character` strings (but for instance a
   `data.frame`), the `csquares` argument should specify the name of the
-  element of `x` containing the c-square codes as `character` strings.
+  element of `x` containing the c-squares codes as `character` strings.
 
 - ...:
 

@@ -1,7 +1,18 @@
 # Changelog
 
-## csquares v0.1.1.0010
+## csquares v0.1.1.0011
 
+- More consistent spelling of ‘c-squares’ throughout the documentation
+  (see [PR](https://github.com/pepijn-devries/csquares/pull/58)
+  [\#58](https://github.com/pepijn-devries/csquares/issues/58)),
+  following these rules:
+  - “csquares”, when specifically referring to this package or the S3
+    class.
+  - “c-squares”, in running text.
+  - “C-squares”, at the beginning of a sentence.
+  - “C-Squares”, when title case is required.
+  - “c-square”, singular form without an “s” when referring to a single
+    grid cell.
 - Split large functions into smaller ones in
   [PR](https://github.com/pepijn-devries/csquares/pull/57)
   [\#57](https://github.com/pepijn-devries/csquares/issues/57)
@@ -76,7 +87,7 @@ CRAN release: 2024-07-25
 CRAN release: 2024-07-19
 
 - Improved support for tidyverse and base generics
-  - Csquares properties are now preserved when calling tidyverse and
+  - C-squares properties are now preserved when calling tidyverse and
     base methods
 - Implementation of
   [`summarise.csquares()`](https://pepijn-devries.github.io/csquares/reference/tidyverse.md)

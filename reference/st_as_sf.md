@@ -19,8 +19,8 @@ st_as_sfc.csquares(x, ..., use_geometry = TRUE)
 - x:
 
   A `vector` of `character` strings. Each element should hold a valid
-  c-square code. `x` can also be a `data.frame` with a column of
-  c-square codes. (Note that wildcard characters are not supported)
+  c-squares code. `x` can also be a `data.frame` with a column of
+  c-squares codes. (Note that wildcard characters are not supported)
 
 - ...:
 
@@ -38,7 +38,7 @@ st_as_sfc.csquares(x, ..., use_geometry = TRUE)
 
   :   If `x` is not a vector of `character` strings (but for instance a
       `data.frame`), the `csquares` argument should specify the name of
-      the element of `x` containing the c-square codes as `character`
+      the element of `x` containing the c-squares codes as `character`
       strings.
 
   `validate`
@@ -61,8 +61,8 @@ st_as_sfc.csquares(x, ..., use_geometry = TRUE)
   alternative when `use_geometry` is `FALSE`. In the latter case, the
   c-square codes are first translated into explicit spatial information.
   The latter is more reliable as it does not rely on the assumption that
-  the geometry of `x` corresponds with the csquares codes in the object.
-  In short: use `TRUE` for speed, use `FALSE` for reliability.
+  the geometry of `x` corresponds with the c-squares codes in the
+  object. In short: use `TRUE` for speed, use `FALSE` for reliability.
 
 ## Value
 

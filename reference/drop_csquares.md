@@ -1,9 +1,9 @@
-# Drop c-square information from object
+# Drop c-squares information from object
 
-Drops c-square data from an object, but keeps the parent class of the
-object intact. You cannot deselect the csquare column from a `csquares`
-object as this will render the object invalid. Use `drop_csquares`
-instead.
+Drops c-squares metadata from an object, but keeps the parent class of
+the object intact. You cannot deselect the `csquares` column from a
+`csquares` object as this will render the object invalid. Use
+`drop_csquares` instead.
 
 ## Usage
 
@@ -34,7 +34,7 @@ drop_csquares(x, ...)
 
   :   If `x` is not a vector of `character` strings (but for instance a
       `data.frame`), the `csquares` argument should specify the name of
-      the element of `x` containing the c-square codes as `character`
+      the element of `x` containing the c-squares codes as `character`
       strings.
 
   `validate`

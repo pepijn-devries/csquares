@@ -42,10 +42,10 @@ In case of `ices_to_csquares` a `csquares` object inheriting from
 returned, the csquares code should represent the ICES rectangles.
 
 In case of `ices_from_csquares` a `character` vector is returned with
-ICES rectangle codes that correspond with the csquares. The method is
+ICES rectangle codes that correspond with the c-squares. The method is
 fast yet crude: it only checks in which ICES rectangles the centroids of
 the csquares are located. It does not check if the resolution matches.
-`NA` values are returned when csquares are situated outside the area
+`NA` values are returned when c-squares are situated outside the area
 covered by ICES rectangles.
 
 ## See also

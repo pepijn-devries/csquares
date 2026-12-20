@@ -1,6 +1,6 @@
-# Resample csquares to a different resolution
+# Resample c-squares to a different resolution
 
-Resample csquares objects to higher or lower resolutions.
+Resample c-squares objects to higher or lower resolutions.
 
 ## Usage
 
@@ -16,7 +16,7 @@ resample_csquares(x, method = "target", ..., resolution, magnitude = 1L)
 
 - method:
 
-  Method for determining the resolution of the resulting csquares.
+  Method for determining the resolution of the resulting c-squares.
   Should be one of `"target"`, `"min"`, `"max"`, `"up"`, or `"down"`.
   `"target"` will resample `x` to the level specified with `resolution`
 

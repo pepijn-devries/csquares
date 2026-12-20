@@ -1,7 +1,7 @@
 # Valid ICES rectangle columns
 
 Get all valid column codes of ICES rectangles. Note that ICES
-subrectangles are not compatible with csquares. For more details see
+subrectangles are not compatible with c-squares. For more details see
 [`vignette("ices")`](https://pepijn-devries.github.io/csquares/articles/ices.md).
 
 ## Usage

@@ -11,7 +11,7 @@ a column of c-squares codes to an sf object."><meta property="og:image" content=
 
     <a class="navbar-brand me-2" href="../index.html">csquares</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.1.0010</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.1.0011</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -62,8 +62,8 @@ a column of c-squares codes to an <code><a href="https://r-spatial.github.io/sf/
 
 <dl><dt id="arg-x">x<a class="anchor" aria-label="anchor" href="#arg-x"></a></dt>
 <dd><p>A <code>vector</code> of <code>character</code> strings. Each element should hold a
-valid c-square code. <code>x</code> can also be a <code>data.frame</code> with a column of
-c-square codes. (Note that wildcard characters are not supported)</p></dd>
+valid c-squares code. <code>x</code> can also be a <code>data.frame</code> with a column of
+c-squares codes. (Note that wildcard characters are not supported)</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
@@ -76,7 +76,7 @@ resolutions are therefore: 10, 5, 1, 0.5, 0.1, etc.</p></dd>
     <dt><code>csquares</code></dt>
 <dd><p>If <code>x</code> is not a vector of <code>character</code> strings (but for
 instance a <code>data.frame</code>), the <code>csquares</code> argument should specify the name
-of the element of <code>x</code> containing the c-square codes as <code>character</code> strings.</p></dd>
+of the element of <code>x</code> containing the c-squares codes as <code>character</code> strings.</p></dd>
 
     <dt><code>validate</code></dt>
 <dd><p>A <code>logical</code> value indicating whether the created object
@@ -99,7 +99,7 @@ spatial feature, its geometry will be used to cast the object. This is
 much faster than its alternative when <code>use_geometry</code> is <code>FALSE</code>. In the
 latter case, the c-square codes are first translated into explicit spatial
 information. The latter is more reliable as it does not rely on
-the assumption that the geometry of <code>x</code> corresponds with the csquares
+the assumption that the geometry of <code>x</code> corresponds with the c-squares
 codes in the object. In short: use <code>TRUE</code> for speed, use <code>FALSE</code> for
 reliability.</p></dd>
 

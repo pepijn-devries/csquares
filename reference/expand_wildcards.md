@@ -1,7 +1,7 @@
 # Expand c-squares with wildcards to all matching c-squares
 
 The asterisk (\*) can be used as a wildcard, for a compact notation of
-csquares. `expand_wildcards` will replace all wild cards with valid
+c-squares. `expand_wildcards` will replace all wild cards with valid
 combinations of values and expands the compact notation to an explicit
 notation without wildcards. Check out `vignette("wildcards")` for more
 details.
@@ -16,14 +16,14 @@ expand_wildcards(x, csquares, ...)
 
 - x:
 
-  A `character` string containing csquares codes with wildcards
+  A `character` string containing c-squares codes with wildcards
   (asterisk character); or a `data.frame` that contains a column with
   csquares codes with wildcards
 
 - csquares:
 
   When `x` is `data.frame` this argument should specify the column name
-  that contains the csquares codes with wildcards.
+  that contains the c-squares codes with wildcards.
 
 - ...:
 

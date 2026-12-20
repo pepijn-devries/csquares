@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">csquares</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.1.0010</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.1.0011</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -71,7 +71,7 @@
 
     
     
-<p>When working with grid encoding systems like CSquares, you should be
+<p>When working with grid encoding systems like c-squares, you should be
 aware of boundary cases. This is demonstrated with a set op evenly
 distributed points:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
@@ -85,16 +85,16 @@ distributed points:</p>
 <span>    y <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="op">-</span><span class="fl">0.11</span>, <span class="fl">0.11</span>, by <span class="op">=</span> <span class="fl">0.01</span><span class="op">)</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_as_sf.html" class="external-link">st_as_sf</a></span><span class="op">(</span>coords <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"x"</span>, <span class="st">"y"</span><span class="op">)</span>, crs <span class="op">=</span> <span class="fl">4326</span><span class="op">)</span></span></code></pre></div>
-<p>Note that some of these points are exactly on CSquare cell
+<p>Note that some of these points are exactly on c-square cell
 boundaries, depending on the selected resolution. So, what happens with
-these points when assigning them to specific CSquare cells? Let’s
+these points when assigning them to specific c-square cells? Let’s
 see:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">csq</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/as_csquares.html">as_csquares</a></span><span class="op">(</span><span class="va">pts</span>, resolution <span class="op">=</span> <span class="fl">0.05</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">csq</span>, axes <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <p><img src="boundary-cases_files/figure-html/to-csquares-1.png" class="r-plt" alt="" width="300"></p>
-<p>If we count the number of points in each Csquare cell you will notice
-something interesting.</p>
+<p>If we count the number of points in each c-square cell you will
+notice something interesting.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">csq_agg</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise</a></span><span class="op">(</span><span class="va">csq</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">csquares</span><span class="op">)</span>, count <span class="op">=</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/context.html" class="external-link">n</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">csq_agg</span><span class="op">[</span><span class="st">"count"</span><span class="op">]</span>, axes <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
@@ -103,17 +103,17 @@ something interesting.</p>
 Even though the points are distributed homogeneously over space, lower
 number of points are counted near these lines. Why is this?</p>
 <p>This is because of how Rees (2015) defined boundary cases for
-assigning CSquares codes to geo-referenced points: it follows a strict
+assigning c-squares codes to geo-referenced points: it follows a strict
 “lower-limit inclusive” convention.</p>
 <p>Any grid encoding system would suffer from some form of boundary
 assumptions and artefacts. This often occurs at the edges of the area
-covered by the system. But in case of the CSquares, this occurs near the
-Prime Meridian and Equator.</p>
+covered by the system. But in case of the c-squares, this occurs near
+the Prime Meridian and Equator.</p>
 <div class="section level2">
 <h2 id="when-worry-about-boundary-effect">When worry about boundary effect?<a class="anchor" aria-label="anchor" href="#when-worry-about-boundary-effect"></a>
 </h2>
 <p>When locations are measured with precision that causes data to snap
-to CSquare cell bounds. This could cause an issue. The same is true if
+to c-square cell bounds. This could cause an issue. The same is true if
 there are physical bounds or other reasons for the data to snap to cell
 bounds. This is true for any grid encoding system. So, you should never
 encode data to a resolution that surpasses your data precision</p>
@@ -134,8 +134,8 @@ of your grid), causing the point to randomly fall on either side of the
 boundary. To understand if and how this affects your analysis, you could
 perform a Monte Carlo simulation with the jittering.</p>
 <p>If you don’t want these artifacts to occur near the Prime Meridian or
-Equator, you could also chose to convert your CSquares grid to a <a href="https://r-spatial.github.io/stars/" class="external-link">stars</a> object, and drop the
-CSquares encoding. You can then use <code><a href="https://r-spatial.github.io/sf/reference/geos_binary_pred.html" class="external-link">sf::st_within</a></code> or
+Equator, you could also chose to convert your c-squares grid to a <a href="https://r-spatial.github.io/stars/" class="external-link">stars</a> object, and drop the
+c-squares encoding. You can then use <code><a href="https://r-spatial.github.io/sf/reference/geos_binary_pred.html" class="external-link">sf::st_within</a></code> or
 <code><a href="https://r-spatial.github.io/sf/reference/geos_binary_pred.html" class="external-link">sf::st_intersects</a></code> to assign points to the cells. Whichever
 method you chose, always document what you have done and why.</p>
 <p>Furthermore, the selection of a appropriate scale for your grid

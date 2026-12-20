@@ -1,7 +1,7 @@
 # Match c-squares against other c-squares (with wildcards)
 
-Checks if csquares codes in `table` matches values in `x`. Wildcards are
-allowed in `table` for this comparison. Check out
+Checks if c-squares codes in `table` matches values in `x`. Wildcards
+are allowed in `table` for this comparison. Check out
 `vignette("wildcards")` for more details.
 
 ## Usage
@@ -14,12 +14,12 @@ in_csquares(x, table, strict = FALSE, mode = "any", ...)
 
 - x:
 
-  An object of class 'csquares' that will be checked for matching values
+  An object of class `csquares` that will be checked for matching values
   in `table`
 
 - table:
 
-  A `character` string representing a csquares code. The code can
+  A `character` string representing a c-squares code. The code can
   contain wildcards (asterisk `*` and percentage `%` characters, both
   having identical meaning). Any symbol in `x` will result in a positive
   match against the wildcard. `table` can also be of class `csquares`,
@@ -56,7 +56,7 @@ in_csquares(x, table, strict = FALSE, mode = "any", ...)
 
   :   If `x` is not a vector of `character` strings (but for instance a
       `data.frame`), the `csquares` argument should specify the name of
-      the element of `x` containing the c-square codes as `character`
+      the element of `x` containing the c-squares codes as `character`
       strings.
 
   `validate`

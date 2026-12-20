@@ -3,7 +3,7 @@
 When a `csquares` object inherits from class `data.frame`, you can apply
 tidyverse joins to the object
 ([`?dplyr::join`](https://dplyr.tidyverse.org/reference/mutate-joins.html)).
-The functions implemented here make sure that the csquares properties
+The functions implemented here make sure that the c-squares properties
 are preserved. The functions should be called via the `dplyr` generics.
 So load the `dplyr` package first, then call the function without the
 `.csquares` suffix (see examples). When `x` inherits from `stars`, only

@@ -35,10 +35,10 @@ Coastline derived from Natural Earth
 
 ICES subrectangles divide the parent ICES rectangle into 3 by 3 equal
 rectangles. Unfortunately, this makes the subrectangles incompatible
-with Csquares as those divide parent rectangles into 2 by 2 or 10 by 10
+with c-squares as those divide parent rectangles into 2 by 2 or 10 by 10
 equal rectangles. The csquares package offers some helper functions to
-convert ICES rectangles to csquares and vice versa. The example below
-show how to get the corresponding csquares codes for the requested ICES
+convert ICES rectangles to c-squares and vice versa. The example below
+show how to get the corresponding c-squares codes for the requested ICES
 rectangles.
 
 ``` r
@@ -57,7 +57,7 @@ ices_csq <-
 ```
 
 The subrectangles produces `NA` values and shows a warning. This yields
-the csquares as depicted below.
+the c-squares as depicted below.
 
 ``` r
 
@@ -75,7 +75,7 @@ Earth](ices_files/figure-html/ices_plot2-1.png)
 Coastline derived from Natural Earth
 
 We can easily get the ICES rectangles that correspond with those
-csquares using:
+c-squares using:
 
 ``` r
 
