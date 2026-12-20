@@ -20,7 +20,7 @@ library(csquares)
 
 ## Introduction
 
-The C-squares code always start with 4 digits which are conform the
+The c-squares code always start with 4 digits which are conform the
 World Meteorological Organization (WMO) 10&deg; by 10&deg; squares.
 
 * First digit (Global Quadrant): Shows which quarter of the globe the square
@@ -110,7 +110,7 @@ For example, `"1316:2"` would represent 30&deg; N, 165&deg; E.
 
 ### Advantages
 
-Using C-squares codes allows you to process data without needing GIS software.
+Using c-squares codes allows you to process data without needing GIS software.
 Data-sets can be queried based on simple text strings instead of computationally
 heavy geometric calculations.
 
@@ -120,7 +120,7 @@ and grid cell sizes can easily be derived from the code.
 Furthermore, you can easily zoom out to group data into larger squares just by
 trimming characters off the end of the code.
 
-## Csquares Objects
+## `csquares` Objects
 
 The csquares package has defined a `csquares` class. Objects that are of this
 class contain a `character` vector or is a `character` vector itself,
@@ -137,7 +137,7 @@ The `csquares` object can essentially inherit from the following classes
     * sf (`sf::st_sf()`);
     * stars (`stars::st_as_stars()`).
 
-It is important to realise that `csquare` objects can have varying parents,
+It is important to realise that `csquares` objects can have varying parents,
 which is visualised in the diagram below. What you can do with `csquares`
 objects in part depends on its parent. Let's start with showing how `csquares`
 objects are created and how they will inherit properties from the different
@@ -187,7 +187,7 @@ csquares_df <-
 ```
 
 You can also cast a plain `data.frame` to a csquares object. In that case, your
-`data.frame` should already contain a column with csquares codes. All you have
+`data.frame` should already contain a column with c-squares codes. All you have
 to do is specify which column this is:
 
 ```{r plain-df}
@@ -196,7 +196,7 @@ orca_csq <- as_csquares(orca, csquares = "csquares")
 
 #### Using Simple Features (sf)
 
-Remember that csquares encode geographic rectangles, so it makes sense to
+Remember that c-squares encode geographic rectangles, so it makes sense to
 include this spatial information in the `data.frame`. This is achieved by
 coercing a `csquares` `data.frame` to a simple features (`sf`) object.
 It too will automatically inherit the `csquares` class:
@@ -206,7 +206,7 @@ library(sf)
 csquares_sf <- st_as_sf(csquares_df)
 ```
 
-The object `csquares_sf` now has a column holding the csquares codes and a
+The object `csquares_sf` now has a column holding the c-squares codes and a
 column containing the corresponding geometric features. Both should represent
 the same spatial object. But be careful! Not all methods are aware of this, so
 modifying the geometric column might break this association.
@@ -214,10 +214,10 @@ modifying the geometric column might break this association.
 #### Using Spatiotemporal Arrays (stars)
 
 `csquares` objects inheriting from the `stars` are a little trickier. This is
-because there are more constraints: You cannot include just any csquares at any
+because there are more constraints: You cannot include just any c-squares at any
 location with varying resolutions. At the moment `csquares` only support
 regular linear grids where each grid cell size is the same as that of the
-associated csquares. To create a `csquares` `stars` object, you have to provide
+associated c-squares. To create a `csquares` `stars` object, you have to provide
 a bounding box and a resolution in degrees:
 
 ```{r csquares-stars, message=FALSE}
@@ -230,7 +230,7 @@ Even though we use the `csquares_sf` object to create the grid, it doesn't
 include any of the columns from the `sf` object in the resulting `stars`
 object. That is because only the bounding box of `csquares_sf` is used to
 create `csquares_stars`. You can add information to the grid by matching the
-csquares codes:
+c-squares codes:
 
 ```{r csquares-stars-fill}
 ## create an empty column:
@@ -252,7 +252,7 @@ csquares_stars <-
 
 ### Validation
 
-When creating a csquares object with `as_csquares`, it is not allowed to pass
+When creating a `csquares` object with `as_csquares`, it is not allowed to pass
 illegal codes, or codes with wildcards (see `vignette("wildcards")`). It will
 throw an error. You could try to work around this and create a fake `csquares`
 object by assigning the class manually to an illegal code. However,
@@ -272,7 +272,7 @@ validate_csquares(csquares_char)
 
 Note that when inheriting from the `character` class, you can
 `?substr` the code. But you have to be careful, a substring is not
-automatically a valid C-squares code.
+automatically a valid c-squares code.
 
 ```{r validate-substr}
 as_csquares("1500:225:372") |>
@@ -321,7 +321,7 @@ orca_csq  <- orca |> as_csquares(csquares = "csquares")
 class(orca_csq)
 ```
 
-All tidyverse (and base) methods implemented in the Csquares package end with
+All tidyverse (and base) methods implemented in the csquares package end with
 the suffix `.csquares`. You should never call these functions directly as this
 will likely produce errors. Instead, load the packages that implement
 the generic method (e.g., `dplyr` for `mutate()` and `summarise()`; `tidyr`
@@ -331,7 +331,7 @@ on `csquares` objects, the correct implementation of the generic method will
 be dispatched automatically.
 
 The example below shows how you can mutate a column in a `csquares` object,
-then group by a specific column and summarise it. The csquares properties
+then group by a specific column and summarise it. The c-squares properties
 are grouped automatically. If the `csquares` object inherits spatial features,
 the geometries are recalculated after summarising.
 
@@ -377,7 +377,7 @@ those objects you are allowed to perform left joins, all other joins are
 impossible. See also `?join`.
 
 Below you see how you can simply join a `data.frame` to a `csquares` object
-by the csquares code.
+by the c-squares code.
 
 ```{r join}
 df <- data.frame(foo = "bar", csquares = "3603:3")
@@ -387,7 +387,7 @@ right_join(orca_csq, df, by = "csquares")
 ```
 
 You are also allowed to join a `csquares` object to another `csquares` by
-another column that does not represent the csquares codes:
+another column that does not represent the c-squares codes:
 
 ```{r join_extra}
 csq <- data.frame(orcinus_orca = FALSE, csquares = "3603:3") |>
@@ -396,10 +396,10 @@ csq <- data.frame(orcinus_orca = FALSE, csquares = "3603:3") |>
 left_join(orca_csq, csq, by = "orcinus_orca") |> print(max = 30)
 ```
 
-Note that the resulting `csquares` object has two columns with csquares codes.
+Note that the resulting `csquares` object has two columns with c-squares codes.
 Only the column from the left-hand table in the join is used for further
 operations. However, you should wonder if this join is meaningful when
-mismatching csquares codes are the result.
+mismatching c-squares codes are the result.
 
 ### Further reading
 

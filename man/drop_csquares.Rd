@@ -2,7 +2,7 @@
 % Please edit documentation in R/drop.R
 \name{drop_csquares}
 \alias{drop_csquares}
-\title{Drop c-square information from object}
+\title{Drop c-squares information from object}
 \usage{
 drop_csquares(x, ...)
 }
@@ -19,7 +19,7 @@ c-squares codes. As per c-square specifications, the resolution should be
 resolutions are therefore: 10, 5, 1, 0.5, 0.1, etc.}
     \item{\code{csquares}}{If \code{x} is not a vector of \code{character} strings (but for
 instance a \code{data.frame}), the \code{csquares} argument should specify the name
-of the element of \code{x} containing the c-square codes as \code{character} strings.}
+of the element of \code{x} containing the c-squares codes as \code{character} strings.}
     \item{\code{validate}}{A \code{logical} value indicating whether the created object
 needs to be validated. Defaults to \code{TRUE}. Validation can be time-consuming
 so set to \code{FALSE} to save computing time.}
@@ -34,8 +34,8 @@ Returns a copy of \code{x} inheriting its parent classes but with out
 csquares info.
 }
 \description{
-Drops c-square data from an object, but keeps the parent class of the
-object intact. You cannot deselect the csquare column from a \code{csquares}
+Drops c-squares metadata from an object, but keeps the parent class of the
+object intact. You cannot deselect the \code{csquares} column from a \code{csquares}
 object as this will render the object invalid. Use \code{drop_csquares} instead.
 }
 \examples{

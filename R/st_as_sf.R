@@ -4,14 +4,14 @@
 #' features object ([`sf`][sf::st_sf]. It can also convert `data.frame`s with
 #' a column of c-squares codes to an [`sf`][sf::st_sf] object.
 #' @param x A `vector` of `character` strings. Each element should hold a
-#' valid c-square code. `x` can also be a `data.frame` with a column of
-#' c-square codes. (Note that wildcard characters are not supported)
+#' valid c-squares code. `x` can also be a `data.frame` with a column of
+#' c-squares codes. (Note that wildcard characters are not supported)
 #' @param use_geometry If `use_geometry` is `TRUE` and `x` inherits a
 #' spatial feature, its geometry will be used to cast the object. This is
 #' much faster than its alternative when `use_geometry` is `FALSE`. In the
 #' latter case, the c-square codes are first translated into explicit spatial
 #' information. The latter is more reliable as it does not rely on
-#' the assumption that the geometry of `x` corresponds with the csquares
+#' the assumption that the geometry of `x` corresponds with the c-squares
 #' codes in the object. In short: use `TRUE` for speed, use `FALSE` for
 #' reliability.
 #' @inheritDotParams as_csquares

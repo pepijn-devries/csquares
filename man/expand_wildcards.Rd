@@ -7,12 +7,12 @@
 expand_wildcards(x, csquares, ...)
 }
 \arguments{
-\item{x}{A \code{character} string containing csquares codes with
+\item{x}{A \code{character} string containing c-squares codes with
 wildcards (asterisk character); or a \code{data.frame} that contains
 a column with csquares codes with wildcards}
 
 \item{csquares}{When \code{x} is \code{data.frame} this argument should
-specify the column name that contains the csquares codes with wildcards.}
+specify the column name that contains the c-squares codes with wildcards.}
 
 \item{...}{
   Arguments passed on to \code{\link{as_csquares}}
@@ -35,7 +35,7 @@ Returns a \code{csquares} object with full notation
 }
 \description{
 The asterisk (*) can be used as a wildcard, for a compact
-notation of csquares. \code{expand_wildcards} will replace all
+notation of c-squares. \code{expand_wildcards} will replace all
 wild cards with valid combinations of values and expands
 the compact notation to an explicit notation without
 wildcards.

@@ -1,7 +1,7 @@
 #' Valid ICES rectangle columns
 #'
 #' Get all valid column codes of ICES rectangles.
-#' Note that ICES subrectangles are not compatible with csquares. For more
+#' Note that ICES subrectangles are not compatible with c-squares. For more
 #' details see `vignette("ices")`.
 #' @returns A `character` vector with all allowed codes for the columns in
 #' ICES rectangles.
@@ -40,10 +40,10 @@ ices_columns <- function() {
 #' rectangles.
 #'
 #' In case of `ices_from_csquares` a `character` vector is returned with
-#' ICES rectangle codes that correspond with the csquares. The method is
+#' ICES rectangle codes that correspond with the c-squares. The method is
 #' fast yet crude: it only checks in which ICES rectangles the centroids of
 #' the csquares are located. It does not check if the resolution matches.
-#' `NA` values are returned when csquares are situated outside the area
+#' `NA` values are returned when c-squares are situated outside the area
 #' covered by ICES rectangles.
 #' @examples
 #' ices_rects <-

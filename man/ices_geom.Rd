@@ -33,10 +33,10 @@ In case of \code{ices_to_csquares} a \code{csquares} object inheriting from
 rectangles.
 
 In case of \code{ices_from_csquares} a \code{character} vector is returned with
-ICES rectangle codes that correspond with the csquares. The method is
+ICES rectangle codes that correspond with the c-squares. The method is
 fast yet crude: it only checks in which ICES rectangles the centroids of
 the csquares are located. It does not check if the resolution matches.
-\code{NA} values are returned when csquares are situated outside the area
+\code{NA} values are returned when c-squares are situated outside the area
 covered by ICES rectangles.
 }
 \description{

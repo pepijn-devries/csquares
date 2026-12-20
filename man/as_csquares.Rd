@@ -41,7 +41,7 @@ resolutions are therefore: 10, 5, 1, 0.5, 0.1, etc.}
 
 \item{csquares}{If \code{x} is not a vector of \code{character} strings (but for
 instance a \code{data.frame}), the \code{csquares} argument should specify the name
-of the element of \code{x} containing the c-square codes as \code{character} strings.}
+of the element of \code{x} containing the c-squares codes as \code{character} strings.}
 
 \item{...}{Currently ignored}
 

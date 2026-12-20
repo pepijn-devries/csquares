@@ -15,19 +15,19 @@ reference:
     contents:
       - has_concept("csquares-handlers")
   - title: "Other Grid Encodings"
-    desc: "Functions for handling grid encodings, other than C-Squares"
+    desc: "Functions for handling grid encodings, other than c-squares"
     contents:
       - has_concept("other-encodings")
   - title: "Implementation of Spatial Methods"
-    desc: "Spatial methods enherited from the `sf` package, but adapted to handle C-Squares objects"
+    desc: "Spatial methods enherited from the `sf` package, but adapted to handle csquares objects"
     contents:
       - has_concept("sf-methods")
   - title: "Implementation of Tidy Operators"
-    desc: "Tidy operators from the `dplyr` and `tidyr` package, but adapted to handle C-Squares objects"
+    desc: "Tidy operators from the `dplyr` and `tidyr` package, but adapted to handle csquares objects"
     contents:
       - has_concept("tidy-operators")
   - title: "Implementation of vctrs Operators"
-    desc: "Operators from the `vctrs` package, but adapted to handle C-Squares objects"
+    desc: "Operators from the `vctrs` package, but adapted to handle csquares objects"
     contents:
       - has_concept("vctrs-methods")
   - title: "Example Data"

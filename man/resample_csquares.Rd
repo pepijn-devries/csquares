@@ -2,7 +2,7 @@
 % Please edit documentation in R/resample.R
 \name{resample_csquares}
 \alias{resample_csquares}
-\title{Resample csquares to a different resolution}
+\title{Resample c-squares to a different resolution}
 \usage{
 resample_csquares(x, method = "target", ..., resolution, magnitude = 1L)
 }
@@ -10,7 +10,7 @@ resample_csquares(x, method = "target", ..., resolution, magnitude = 1L)
 \item{x}{A \code{csquares} object to be resampled to a different resolution}
 
 \item{method}{Method for determining the resolution of the resulting
-csquares. Should be one of \code{"target"}, \code{"min"}, \code{"max"}, \code{"up"}, or
+c-squares. Should be one of \code{"target"}, \code{"min"}, \code{"max"}, \code{"up"}, or
 \code{"down"}.
 \code{"target"} will resample \code{x} to the level specified with \code{resolution}}
 
@@ -32,7 +32,7 @@ positive integer.}
 A \code{csquares} object based on \code{x}
 }
 \description{
-Resample csquares objects to higher or lower resolutions.
+Resample c-squares objects to higher or lower resolutions.
 }
 \examples{
 csq    <- as_csquares(c("1000", "5000:2|5000:100", "3000:100:100"))
