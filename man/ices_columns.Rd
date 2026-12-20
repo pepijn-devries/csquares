@@ -12,7 +12,7 @@ ICES rectangles.
 }
 \description{
 Get all valid column codes of ICES rectangles.
-Note that ICES subrectangles are not compatible with csquares. For more
+Note that ICES subrectangles are not compatible with c-squares. For more
 details see \code{vignette("ices")}.
 }
 \examples{

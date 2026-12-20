@@ -13,8 +13,8 @@ st_as_sfc.csquares(x, ..., use_geometry = TRUE)
 }
 \arguments{
 \item{x}{A \code{vector} of \code{character} strings. Each element should hold a
-valid c-square code. \code{x} can also be a \code{data.frame} with a column of
-c-square codes. (Note that wildcard characters are not supported)}
+valid c-squares code. \code{x} can also be a \code{data.frame} with a column of
+c-squares codes. (Note that wildcard characters are not supported)}
 
 \item{...}{
   Arguments passed on to \code{\link{as_csquares}}
@@ -25,7 +25,7 @@ c-squares codes. As per c-square specifications, the resolution should be
 resolutions are therefore: 10, 5, 1, 0.5, 0.1, etc.}
     \item{\code{csquares}}{If \code{x} is not a vector of \code{character} strings (but for
 instance a \code{data.frame}), the \code{csquares} argument should specify the name
-of the element of \code{x} containing the c-square codes as \code{character} strings.}
+of the element of \code{x} containing the c-squares codes as \code{character} strings.}
     \item{\code{validate}}{A \code{logical} value indicating whether the created object
 needs to be validated. Defaults to \code{TRUE}. Validation can be time-consuming
 so set to \code{FALSE} to save computing time.}
@@ -40,7 +40,7 @@ spatial feature, its geometry will be used to cast the object. This is
 much faster than its alternative when \code{use_geometry} is \code{FALSE}. In the
 latter case, the c-square codes are first translated into explicit spatial
 information. The latter is more reliable as it does not rely on
-the assumption that the geometry of \code{x} corresponds with the csquares
+the assumption that the geometry of \code{x} corresponds with the c-squares
 codes in the object. In short: use \code{TRUE} for speed, use \code{FALSE} for
 reliability.}
 }

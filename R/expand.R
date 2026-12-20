@@ -1,16 +1,16 @@
 #' Expand c-squares with wildcards to all matching c-squares
 #'
 #' The asterisk (*) can be used as a wildcard, for a compact
-#' notation of csquares. `expand_wildcards` will replace all
+#' notation of c-squares. `expand_wildcards` will replace all
 #' wild cards with valid combinations of values and expands
 #' the compact notation to an explicit notation without
 #' wildcards.
 #' Check out `vignette("wildcards")` for more details.
-#' @param x A `character` string containing csquares codes with
+#' @param x A `character` string containing c-squares codes with
 #' wildcards (asterisk character); or a `data.frame` that contains
 #' a column with csquares codes with wildcards
 #' @param csquares When `x` is `data.frame` this argument should
-#' specify the column name that contains the csquares codes with wildcards.
+#' specify the column name that contains the c-squares codes with wildcards.
 #' @inheritDotParams as_csquares
 #' @returns Returns a `csquares` object with full notation
 #' @author Pepijn de Vries

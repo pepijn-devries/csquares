@@ -1,6 +1,15 @@
-csquares v0.1.1.0010
+csquares v0.1.1.0011
 -------------
 
+* More consistent spelling of 'c-squares' throughout the documentation
+  (see [PR #58](https://github.com/pepijn-devries/csquares/pull/58)),
+  following these rules:
+  * "csquares", when specifically referring to this package or the S3 class.
+  * "c-squares", in running text.
+  * "C-squares", at the beginning of a sentence.
+  * "C-Squares", when title case is required.
+  * "c-square", singular form without an "s" when referring to a single grid
+    cell.
 * Split large functions into smaller ones in
   [PR #57](https://github.com/pepijn-devries/csquares/pull/57)
 * Added [pkgcheck](https://docs.ropensci.org/pkgcheck/) workflow in
@@ -53,8 +62,9 @@ csquares v0.0.7
   * `vignette("tidy")`
   * `vignette("csquares-objects")`
   * `vignette("ices")`
-* Methods that (potentially) rename columns should update the value for the `csquares_col` attribute.
-  This is now fixed for: `names.csquares()` and `cbind.csquares()`
+* Methods that (potentially) rename columns should update the value for the
+  `csquares_col` attribute. This is now fixed for: `names.csquares()` and
+  `cbind.csquares()`
 * Implemented `vctrs` cast mechanisms
 * Better methods for showing and printing `csquares`
 
@@ -62,7 +72,8 @@ csquares v0.0.6
 -------------
 
 * Improved support for tidyverse and base generics
-  * Csquares properties are now preserved when calling tidyverse and base methods
+  * C-squares properties are now preserved when calling tidyverse and base
+    methods
 * Implementation of `summarise.csquares()` is changed to better match
   tidyverse generic
   * The previous implementation of `summarise.csquares()` (<= v0.0.5)

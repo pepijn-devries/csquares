@@ -2,7 +2,7 @@
 #'
 #' When a `csquares` object inherits from class `data.frame`, you can apply
 #' tidyverse joins to the object (`?dplyr::join`). The functions implemented
-#' here make sure that the csquares properties are preserved. The functions
+#' here make sure that the c-squares properties are preserved. The functions
 #' should be called via the `dplyr` generics. So load the `dplyr` package
 #' first, then call the function without the `.csquares` suffix (see
 #' examples). When `x` inherits from `stars`, only `left_join` is supported.

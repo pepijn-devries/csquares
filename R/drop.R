@@ -1,7 +1,7 @@
-#' Drop c-square information from object
+#' Drop c-squares information from object
 #'
-#' Drops c-square data from an object, but keeps the parent class of the
-#' object intact. You cannot deselect the csquare column from a `csquares`
+#' Drops c-squares metadata from an object, but keeps the parent class of the
+#' object intact. You cannot deselect the `csquares` column from a `csquares`
 #' object as this will render the object invalid. Use `drop_csquares` instead.
 #' @param x An object of class `csquares` from which the c-square information
 #' needs to be dropped.

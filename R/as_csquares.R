@@ -14,7 +14,7 @@
 #' resolutions are therefore: 10, 5, 1, 0.5, 0.1, etc.
 #' @param csquares If `x` is not a vector of `character` strings (but for
 #' instance a `data.frame`), the `csquares` argument should specify the name
-#' of the element of `x` containing the c-square codes as `character` strings.
+#' of the element of `x` containing the c-squares codes as `character` strings.
 #' @param validate A `logical` value indicating whether the created object
 #' needs to be validated. Defaults to `TRUE`. Validation can be time-consuming
 #' so set to `FALSE` to save computing time.

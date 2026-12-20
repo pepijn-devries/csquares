@@ -42,7 +42,7 @@ c-squares codes. As per c-square specifications, the resolution should be
 resolutions are therefore: 10, 5, 1, 0.5, 0.1, etc.}
     \item{\code{csquares}}{If \code{x} is not a vector of \code{character} strings (but for
 instance a \code{data.frame}), the \code{csquares} argument should specify the name
-of the element of \code{x} containing the c-square codes as \code{character} strings.}
+of the element of \code{x} containing the c-squares codes as \code{character} strings.}
     \item{\code{validate}}{A \code{logical} value indicating whether the created object
 needs to be validated. Defaults to \code{TRUE}. Validation can be time-consuming
 so set to \code{FALSE} to save computing time.}

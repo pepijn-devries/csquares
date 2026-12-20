@@ -1,10 +1,10 @@
-#' Resample csquares to a different resolution
+#' Resample c-squares to a different resolution
 #'
-#' Resample csquares objects to higher or lower resolutions.
+#' Resample c-squares objects to higher or lower resolutions.
 #'
 #' @param x A `csquares` object to be resampled to a different resolution
 #' @param method Method for determining the resolution of the resulting
-#' csquares. Should be one of `"target"`, `"min"`, `"max"`, `"up"`, or
+#' c-squares. Should be one of `"target"`, `"min"`, `"max"`, `"up"`, or
 #' `"down"`.
 #' `"target"` will resample `x` to the level specified with `resolution`
 #' @param ... When `x` inherits the `stars` class and the resulting object has
