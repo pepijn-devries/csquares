@@ -62,41 +62,55 @@
       unlist()) &
     !(num_char %in% colons)
 
-  ## first number after colon is 1, 2, 3, or 4
+  check &
+    .check_csquare_chars(x, num_char_max, colons, deg5, allow_wildcards) &
+    .check_deg5_encoding(x, deg5)
+}
+
+.check_deg5_encoding <- function(x, deg5) {
+  dplyr::tibble(
+    x = lapply(x, \(x) {
+      cbind(
+        stringr::str_sub(x, start = deg5 + 1, end = deg5 + 2),
+        stringr::str_sub(x, start = deg5, end = deg5)
+      )
+    })
+  ) |>
+    dplyr::mutate(id = dplyr::row_number()) |>
+    tidyr::unnest("x") |>
+    dplyr::mutate(
+      checkvalue = .data$x[, 1],
+      x = .data$x[, 2],
+      checkvalue = as.numeric(.data$checkvalue) |> suppressWarnings(),
+      checkvalue = .digit_check(
+        cbind(floor(.data$checkvalue / 10), .data$checkvalue %% 10)
+      ),
+      check = (is.na(.data$checkvalue) | .data$checkvalue == .data$x)
+    ) |>
+    dplyr::group_by(.data$id) |>
+    dplyr::summarise(check = all(.data$check)) |>
+    dplyr::pull("check")
+}
+
+.check_csquare_chars <- function(
+  x,
+  num_char_max,
+  colons,
+  deg5,
+  allow_wildcards
+) {
   if (allow_wildcards) {
     wc <- "*"
   } else {
     wc <- NULL
   }
-  checkstring <- c(as.character(1:4), wc, "")
-  check <- check &
-    lapply(x, \(x) all(stringr::str_sub(x, deg5, deg5) %in% checkstring)) |>
-      unlist()
 
-  ## the number after the colon should encode the following digits
-  check <- check &
-    dplyr::tibble(
-      x = lapply(x, \(x) {
-        cbind(
-          stringr::str_sub(x, start = deg5 + 1, end = deg5 + 2),
-          stringr::str_sub(x, start = deg5, end = deg5)
-        )
-      })
-    ) |>
-      dplyr::mutate(id = dplyr::row_number()) |>
-      tidyr::unnest("x") |>
-      dplyr::mutate(
-        checkvalue = .data$x[, 1],
-        x = .data$x[, 2],
-        checkvalue = as.numeric(.data$checkvalue) |> suppressWarnings(),
-        checkvalue = .digit_check(
-          cbind(floor(.data$checkvalue / 10), .data$checkvalue %% 10)
-        ),
-        check = (is.na(.data$checkvalue) | .data$checkvalue == .data$x)
-      ) |>
-      dplyr::group_by(.data$id) |>
-      dplyr::summarise(check = all(.data$check)) |>
-      dplyr::pull("check")
+  ## first number after colon is 1, 2, 3, or 4
+  checkstring <- c(as.character(1:4), wc, "")
+  check <- lapply(x, \(x) {
+    all(stringr::str_sub(x, deg5, deg5) %in% checkstring)
+  }) |>
+    unlist()
 
   ## very first number should match a quadrant number
   checkstring <- c(as.character((1:4) * 2 - 1), wc, "")
@@ -108,11 +122,9 @@
   checkstring <- c(as.character(0:9), wc, "")
   nums <- seq_len(num_char_max)
   nums <- nums[!nums %in% c(colons, deg5, 1)]
-  check <- check &
+  check &
     lapply(x, \(x) all(stringr::str_sub(x, nums, nums) %in% checkstring)) |>
       unlist()
-
-  check
 }
 
 .to_df <- function(x) {
@@ -134,6 +146,51 @@
 }
 
 .csquares_to_coords <- function(x) {
+  x |>
+    .parse_csquares_parts() |>
+    dplyr::mutate(
+      coord = .compute_part_coords(
+        .data$step_size,
+        .data$quadrant,
+        .data$code_order,
+        .data$code_part
+      )
+    ) |>
+    tidyr::unnest("coord") |>
+    dplyr::group_by(.data$id, .data$line_number) |>
+    dplyr::summarise(
+      n_digits = sum(nchar(.data$code_part)),
+      precision = .data$precision[[1]],
+      x_sgn = .data$x_sgn[[1]],
+      y_sgn = .data$y_sgn[[1]],
+      x = sum(.data$x),
+      y = sum(.data$y),
+      check = all(.data$check),
+      .groups = "keep"
+    ) |>
+    dplyr::ungroup() |>
+    dplyr::mutate(
+      geom = .build_csquares_polygons(
+        .data$x,
+        .data$y,
+        .data$x_sgn,
+        .data$y_sgn,
+        .data$precision,
+        .data$check
+      )
+    ) |>
+    dplyr::group_by(.data$line_number) |>
+    dplyr::summarise(
+      geom = list({
+        gms <- .data$geom
+        is_empty <- lapply(gms, sf::st_is_empty) |> unlist()
+        do.call(c, .data$geom[!is_empty])
+      }),
+      .groups = "drop"
+    )
+}
+
+.parse_csquares_parts <- function(x) {
   x |>
     strsplit("|", fixed = TRUE) |>
     purrr::map(\(x) dplyr::tibble(code = x, id = seq_along(x))) |>
@@ -162,77 +219,51 @@
         NA
       )
     ) |>
-    tidyr::fill("quadrant", .direction = "down") |>
+    tidyr::fill("quadrant", .direction = "down")
+}
+
+.compute_part_coords <- function(stp, quad, ord, cd) {
+  dplyr::tibble(
+    x_sgn = ifelse(grepl("E", .env$quad, fixed = TRUE), 1, -1),
+    y_sgn = ifelse(grepl("N", .env$quad, fixed = TRUE), 1, -1),
+    num = stringr::str_sub(cd, 2L) |> as.numeric(),
+    x = .data$num %% ifelse(ord == 1, 100L, 10L),
+    y = trunc(.data$num / ifelse(ord == 1, 100L, 10L))
+  ) |>
     dplyr::mutate(
-      coord = {
-        stp <- .data$step_size
-        quad <- .data$quadrant
-        ord <- .data$code_order
-        cd <- .data$code_part
-        dplyr::tibble(
-          x_sgn = ifelse(grepl("E", .env$quad, fixed = TRUE), 1, -1),
-          y_sgn = ifelse(grepl("N", .env$quad, fixed = TRUE), 1, -1),
-          num = stringr::str_sub(cd, 2L) |> as.numeric(),
-          x = .data$num %% ifelse(ord == 1, 100L, 10L),
-          y = trunc(.data$num / ifelse(ord == 1, 100L, 10L))
-        ) |>
-          dplyr::mutate(
-            x = dplyr::coalesce(.data$x, ifelse(cd %in% c("1", "3"), 0, 5)),
-            y = dplyr::coalesce(.data$y, ifelse(cd %in% c("1", "2"), 0, 5)),
-            x = stp * .data$x_sgn * .data$x,
-            y = stp * .data$y_sgn * .data$y
-          ) |>
-          dplyr::select("x", "y", "x_sgn", "y_sgn")
-      }
+      x = dplyr::coalesce(.data$x, ifelse(cd %in% c("1", "3"), 0, 5)),
+      y = dplyr::coalesce(.data$y, ifelse(cd %in% c("1", "2"), 0, 5)),
+      x = stp * .data$x_sgn * .data$x,
+      y = stp * .data$y_sgn * .data$y
     ) |>
-    tidyr::unnest("coord") |>
-    dplyr::group_by(.data$id, .data$line_number) |>
-    dplyr::summarise(
-      n_digits = sum(nchar(.data$code_part)),
-      precision = .data$precision[[1]],
-      x_sgn = .data$x_sgn[[1]],
-      y_sgn = .data$y_sgn[[1]],
-      x = sum(.data$x),
-      y = sum(.data$y),
-      check = all(.data$check),
-      .groups = "keep"
-    ) |>
-    dplyr::ungroup() |>
-    dplyr::mutate(
-      geom = mapply(
-        \(x, y, x_sgn, y_sgn, precision, checks) {
-          arguments <- unlist(as.list(environment()))
-          if (anyNA(arguments) || !all(checks)) {
-            sf::st_polygon()
-          } else {
-            sf::st_polygon(
-              list(
-                cbind(
-                  x + x_sgn * precision * c(0, 1, 1, 0, 0),
-                  y + y_sgn * precision * c(0, 0, 1, 1, 0)
-                )
-              )
+    dplyr::select("x", "y", "x_sgn", "y_sgn")
+}
+
+.build_csquares_polygons <- function(x, y, x_sgn, y_sgn, precision, check) {
+  mapply(
+    \(x, y, x_sgn, y_sgn, precision, checks) {
+      arguments <- unlist(as.list(environment()))
+      if (anyNA(arguments) || !all(checks)) {
+        sf::st_polygon()
+      } else {
+        sf::st_polygon(
+          list(
+            cbind(
+              x + x_sgn * precision * c(0, 1, 1, 0, 0),
+              y + y_sgn * precision * c(0, 0, 1, 1, 0)
             )
-          }
-        },
-        x = .data$x,
-        y = .data$y,
-        x_sgn = .data$x_sgn,
-        y_sgn = .data$y_sgn,
-        precision = .data$precision,
-        checks = .data$check,
-        SIMPLIFY = FALSE
-      )
-    ) |>
-    dplyr::group_by(.data$line_number) |>
-    dplyr::summarise(
-      geom = list({
-        gms <- .data$geom
-        is_empty <- lapply(gms, sf::st_is_empty) |> unlist()
-        do.call(c, .data$geom[!is_empty])
-      }),
-      .groups = "drop"
-    )
+          )
+        )
+      }
+    },
+    x = x,
+    y = y,
+    x_sgn = x_sgn,
+    y_sgn = y_sgn,
+    precision = precision,
+    checks = check,
+    SIMPLIFY = FALSE
+  )
 }
 
 .get_quadrant <- function(x) {

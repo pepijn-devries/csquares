@@ -33,51 +33,7 @@ new_csquares <-
       }
     }
 
-    crs_in <- tryCatch(
-      {
-        sf::st_crs(x)
-      },
-      error = function(e) NA
-    )
-    if (is.na(crs_in)) {
-      rlang::warn("Object 'x' crs is unknown, assuming it is EPSG:4326.")
-      crs_in <- sf::st_crs(4326)
-      sf::st_crs(x) <- crs_in
-    }
-
-    x <-
-      x |>
-      sf::st_bbox(crs = crs_in) |>
-      sf::st_as_sfc() |>
-      sf::st_transform(crs = 4326) |>
-      sf::st_bbox()
-
-    x <-
-      sf::st_bbox(
-        c(
-          xmin = resolution *
-            round(
-              (x[["xmin"]] - 0.499999 * resolution) /
-                resolution
-            ),
-          xmax = resolution *
-            round(
-              (x[["xmax"]] + 0.499999 * resolution) /
-                resolution
-            ),
-          ymin = resolution *
-            round(
-              (x[["ymin"]] - 0.499999 * resolution) /
-                resolution
-            ),
-          ymax = resolution *
-            round(
-              (x[["ymax"]] + 0.499999 * resolution) /
-                resolution
-            )
-        ),
-        crs = 4326
-      )
+    x <- .align_csquares_bbox(x, resolution = resolution)
 
     result <-
       x |>
@@ -89,3 +45,38 @@ new_csquares <-
     result <- .s3_finalise(result, "csquares")
     return(result)
   }
+
+.align_csquares_bbox <- function(x, resolution) {
+  crs_in <- tryCatch(
+    {
+      sf::st_crs(x)
+    },
+    error = function(e) NA
+  )
+  if (is.na(crs_in)) {
+    rlang::warn("Object 'x' crs is unknown, assuming it is EPSG:4326.")
+    crs_in <- sf::st_crs(4326)
+    sf::st_crs(x) <- crs_in
+  }
+
+  x <-
+    x |>
+    sf::st_bbox(crs = crs_in) |>
+    sf::st_as_sfc() |>
+    sf::st_transform(crs = 4326) |>
+    sf::st_bbox()
+
+  sf::st_bbox(
+    c(
+      xmin = resolution *
+        round((x[["xmin"]] - 0.499999 * resolution) / resolution),
+      xmax = resolution *
+        round((x[["xmax"]] + 0.499999 * resolution) / resolution),
+      ymin = resolution *
+        round((x[["ymin"]] - 0.499999 * resolution) / resolution),
+      ymax = resolution *
+        round((x[["ymax"]] + 0.499999 * resolution) / resolution)
+    ),
+    crs = 4326
+  )
+}

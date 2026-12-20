@@ -196,64 +196,18 @@ as_csquares.stars <- function(x, resolution = 1, csquares, ...) {
   scale <- 10^dec_places
   res_int <- round(res * scale)
 
-  x <-
-    x |>
+  x <- x |>
     dplyr::as_tibble(.name_repair = "minimal") |>
     dplyr::rename(x = 1, y = 2)
 
   if (!"L3" %in% colnames(x)) {
-    x <-
-      x |>
-      dplyr::mutate(
-        L3 = dplyr::row_number()
-      )
+    x <- dplyr::mutate(x, L3 = dplyr::row_number())
   }
 
-  x <-
-    x |>
+  x <- x |>
+    .snap_csquares_coords(scale = scale, res_int = res_int) |>
     dplyr::mutate(
-      quadrant = (0L + 4L * (.data$x < 0)) +
-        (2L + 2L * xor(.data$x >= 0, .data$y >= 0)) -
-        1L,
-      # Convert coordinates to exact scaled integer-valued doubles
-      xi = trunc(signif(abs(.data$x), 15) * scale),
-      yi = trunc(signif(abs(.data$y), 15) * scale),
-      # Clamp +/-180 and +/-90 inward by 1 scaled unit
-      xi = ifelse(.data$xi >= 180 * scale, 180 * scale - 1, .data$xi),
-      yi = ifelse(.data$yi >= 90 * scale, 90 * scale - 1, .data$yi),
-      # Snap to exact lower-limit cell in scaled integer units
-      xi = (.data$xi %/% res_int) * res_int,
-      yi = (.data$yi %/% res_int) * res_int,
-      # Extract 10-degree block indices via exact integer division
-      x_cur = .data$xi %/% (10 * scale),
-      y_cur = .data$yi %/% (10 * scale),
-      digits = {
-        array(
-          rep(seq_len(l10 + 1L), each = length(.data$xi)),
-          dim = c(length(.data$xi), l10 + 1L, 2L)
-        ) |>
-          apply(
-            2,
-            function(idx, x1, y1) {
-              k <- idx[1L]
-              last_digit <- k == (l10 + 1L)
-              div <- 10^(dec_places - (k - 1L))
-              vals <- (cbind(y1, x1) %/% div) %% 10
-              vals <- cbind(.digit_check(vals), vals)
-              vals[last_digit & l5 == 1L, 2:3] <- ""
-              apply(vals, 1, paste0, collapse = "")
-            },
-            x1 = .data$xi,
-            y1 = .data$yi
-          ) |>
-          (\(m) {
-            if (is.null(dim(m))) {
-              stringr::str_flatten(m[m != ""], collapse = ":")
-            } else {
-              apply(m, 1, stringr::str_flatten, collapse = ":")
-            }
-          })()
-      },
+      digits = .format_csquares_digits(.data$xi, .data$yi, l10, l5, dec_places),
       csquares = apply(
         cbind(
           sprintf("%1i%1i%02i", .data$quadrant, .data$y_cur, .data$x_cur),
@@ -271,4 +225,53 @@ as_csquares.stars <- function(x, resolution = 1, csquares, ...) {
     c.csquares()
 
   vctrs::new_vctr(x, class = c("csquares", "character"))
+}
+
+.snap_csquares_coords <- function(df, scale, res_int) {
+  df |>
+    dplyr::mutate(
+      quadrant = (0L + 4L * (.data$x < 0)) +
+        (2L + 2L * xor(.data$x >= 0, .data$y >= 0)) -
+        1L,
+      # Convert coordinates to exact scaled integer-valued doubles
+      xi = trunc(signif(abs(.data$x), 15) * scale),
+      yi = trunc(signif(abs(.data$y), 15) * scale),
+      # Clamp +/-180 and +/-90 inward by 1 scaled unit
+      xi = ifelse(.data$xi >= 180 * scale, 180 * scale - 1, .data$xi),
+      yi = ifelse(.data$yi >= 90 * scale, 90 * scale - 1, .data$yi),
+      # Snap to exact lower-limit cell in scaled integer units
+      xi = (.data$xi %/% res_int) * res_int,
+      yi = (.data$yi %/% res_int) * res_int,
+      # Extract 10-degree block indices via exact integer division
+      x_cur = .data$xi %/% (10 * scale),
+      y_cur = .data$yi %/% (10 * scale)
+    )
+}
+
+.format_csquares_digits <- function(xi, yi, l10, l5, dec_places) {
+  array(
+    rep(seq_len(l10 + 1L), each = length(xi)),
+    dim = c(length(xi), l10 + 1L, 2L)
+  ) |>
+    apply(
+      2,
+      function(idx, x1, y1) {
+        k <- idx[1L]
+        last_digit <- k == (l10 + 1L)
+        div <- 10^(dec_places - (k - 1L))
+        vals <- (cbind(y1, x1) %/% div) %% 10
+        vals <- cbind(.digit_check(vals), vals)
+        vals[last_digit & l5 == 1L, 2:3] <- ""
+        apply(vals, 1, paste0, collapse = "")
+      },
+      x1 = xi,
+      y1 = yi
+    ) |>
+    (\(m) {
+      if (is.null(dim(m))) {
+        stringr::str_flatten(m[m != ""], collapse = ":")
+      } else {
+        apply(m, 1, stringr::str_flatten, collapse = ":")
+      }
+    })()
 }

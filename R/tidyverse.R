@@ -348,8 +348,6 @@ pivot_wider.csquares <- function(
 ) {
   .no_stars(data)
   .by <- .s3_df_stars_prep(data, "pivot_wider")
-  ## If csquares column is not among the id_cols, we should drop the geometry,
-  ## union the csquares for each id_cols group and include that in the id_cols
   cic <- utils::getFromNamespace("compat_id_cols", "tidyr")
   bice <- utils::getFromNamespace("build_wider_id_cols_expr", "tidyr")
   id_cols <- cic(
@@ -366,29 +364,43 @@ pivot_wider.csquares <- function(
   ) |>
     eval()
   is_sf <- inherits(data, "sf")
+  data <- .strip_csquares_sf_attrs(data)
+  result <- tidyr::pivot_wider(
+    data,
+    ...,
+    id_cols = {{ id_cols }},
+    id_expand = id_expand,
+    names_from = {{ names_from }},
+    names_prefix = names_prefix,
+    names_sep = names_sep,
+    names_glue = names_glue,
+    names_sort = names_sort,
+    names_vary = names_vary,
+    names_expand = names_expand,
+    names_repair = names_repair,
+    values_from = {{ values_from }},
+    values_fill = values_fill,
+    values_fn = values_fn,
+    unused_fn = unused_fn
+  )
+  .reattach_wider_csquares(
+    result,
+    data,
+    .by = .by,
+    id_cols = id_cols,
+    is_sf = is_sf
+  )
+}
+
+.strip_csquares_sf_attrs <- function(data) {
   class(data) <- setdiff(class(data), c("sf", "csquares"))
   attributes(data)$csquares_col <- NULL
   attributes(data)$sf_column <- NULL
   attributes(data)$agr <- NULL
-  result <-
-    tidyr::pivot_wider(
-      data,
-      ...,
-      id_cols = {{ id_cols }},
-      id_expand = id_expand,
-      names_from = {{ names_from }},
-      names_prefix = names_prefix,
-      names_sep = names_sep,
-      names_glue = names_glue,
-      names_sort = names_sort,
-      names_vary = names_vary,
-      names_expand = names_expand,
-      names_repair = names_repair,
-      values_from = {{ values_from }},
-      values_fill = values_fill,
-      values_fn = values_fn,
-      unused_fn = unused_fn
-    )
+  data
+}
+
+.reattach_wider_csquares <- function(result, data, .by, id_cols, is_sf) {
   if (!.by %in% id_cols) {
     result <-
       dplyr::left_join(

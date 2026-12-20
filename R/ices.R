@@ -203,39 +203,42 @@ ices_from_csquares <- function(csquares) {
       as_csquares(csquares = "csq", validate = FALSE) |>
       sf::st_as_sf()
 
-    result[idx] <-
-      geom |>
-      dplyr::bind_cols(
-        as.data.frame(
-          sf::st_coordinates(
-            suppressWarnings(
-              sf::st_centroid(geom)
-            )
-          )
-        )
-      ) |>
-      dplyr::mutate(
-        X = floor(.data$X) + 45,
-        X = ifelse(
-          dplyr::between(.data$X, 1L, 113L),
-          ices_columns()[.data$X],
-          NA
-        ),
-        Y = floor(.data$Y * 2L - 71L),
-        valid = .data$Y > 0 & .data$Y < 100 & !is.na(.data$X),
-        ICES = paste0(.data$Y, .data$X)
-      ) |>
-      sf::st_drop_geometry() |>
-      dplyr::group_by(.data$id) |>
-      dplyr::summarise(
-        ICES = stringr::str_flatten(
-          sort(unique(.data$ICES)),
-          collapse = "|"
-        ),
-        valid = all(.data$valid)
-      ) |>
-      dplyr::mutate(ICES = ifelse(.data$valid, .data$ICES, NA)) |>
-      dplyr::pull("ICES")
+    result[idx] <- .sf_to_ices_rectangles(geom)
   }
   result
+}
+
+.sf_to_ices_rectangles <- function(geom) {
+  geom |>
+    dplyr::bind_cols(
+      as.data.frame(
+        sf::st_coordinates(
+          suppressWarnings(
+            sf::st_centroid(geom)
+          )
+        )
+      )
+    ) |>
+    dplyr::mutate(
+      X = floor(.data$X) + 45,
+      X = ifelse(
+        dplyr::between(.data$X, 1L, 113L),
+        ices_columns()[.data$X],
+        NA
+      ),
+      Y = floor(.data$Y * 2L - 71L),
+      valid = .data$Y > 0 & .data$Y < 100 & !is.na(.data$X),
+      ICES = paste0(.data$Y, .data$X)
+    ) |>
+    sf::st_drop_geometry() |>
+    dplyr::group_by(.data$id) |>
+    dplyr::summarise(
+      ICES = stringr::str_flatten(
+        sort(unique(.data$ICES)),
+        collapse = "|"
+      ),
+      valid = all(.data$valid)
+    ) |>
+    dplyr::mutate(ICES = ifelse(.data$valid, .data$ICES, NA)) |>
+    dplyr::pull("ICES")
 }

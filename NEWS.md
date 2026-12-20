@@ -1,6 +1,8 @@
-csquares v0.1.1.0009
+csquares v0.1.1.0010
 -------------
 
+* Split large functions into smaller ones in
+  [PR #57](https://github.com/pepijn-devries/csquares/pull/57)
 * Added [pkgcheck](https://docs.ropensci.org/pkgcheck/) workflow in
   [commit 630509a](https://github.com/pepijn-devries/csquares/pull/54/changes/630509aa288a0fa124598e29375859dbb770d332)
 * Merged `"csquares-objects"` and `"tidy"` vignettes into a single vignette,

@@ -87,7 +87,7 @@ test_that("Error when coercing numeric with wrong dimensions to csquares", {
   })
 })
 
-test_that("Expect specific number of items when converting string with wildcard", {
+test_that("Expect specific number of items when converting wildcard string", {
   expect_identical(as_csquares("*000") |> length(), 1L)
 })
 

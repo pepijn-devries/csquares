@@ -41,27 +41,39 @@ test_that("Source and summarised data have the same sum", {
   )
 })
 
-test_that("Warning when resolution is specified for method other than 'target'", {
-  expect_warning({
-    resample_csquares(
-      g_sum,
-      method = "down",
-      resolution = 10,
-      random_sum = sum(.data$random_sum, na.rm = TRUE)
-    )
-  })
-})
+test_that(
+  paste(
+    "Warning when resolution is specified",
+    "for method other than 'target'"
+  ),
+  {
+    expect_warning({
+      resample_csquares(
+        g_sum,
+        method = "down",
+        resolution = 10,
+        random_sum = sum(.data$random_sum, na.rm = TRUE)
+      )
+    })
+  }
+)
 
-test_that("Warning when resolution is specified for method other than 'target'", {
-  expect_warning({
-    resample_csquares(
-      g_sum,
-      method = "down",
-      resolution = 10,
-      random_sum = sum(.data$random_sum, na.rm = TRUE)
-    )
-  })
-})
+test_that(
+  paste(
+    "Warning when resolution is specified",
+    "for method other than 'target'"
+  ),
+  {
+    expect_warning({
+      resample_csquares(
+        g_sum,
+        method = "down",
+        resolution = 10,
+        random_sum = sum(.data$random_sum, na.rm = TRUE)
+      )
+    })
+  }
+)
 
 test_that("Resampling from stars and sf produces same csquares", {
   expect_identical(
