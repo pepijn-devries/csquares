@@ -120,7 +120,7 @@ class(csquares_df)
 
 This means that you can apply all operations that you could apply to a
 normal `data.frame`. This includes [tidyverse](https://tidyverse.org/)
-operations as explained in more detail in the [Tidy
+operations as explained in more detail in then [Tidy
 Operators](#tidy-ops) section. For example, you can add columns with
 data:
 
